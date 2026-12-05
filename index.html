@@ -1,0 +1,1302 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#2c4a34">
+<title>EcoBin | NYPO 2026</title>
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='16' r='16' fill='%232f5d3d'/%3E%3Ctext x='16' y='21' text-anchor='middle' font-family='Arial,sans-serif' font-size='20' font-weight='bold' fill='%23ffffff'%3EE%3C/text%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: calm municipal operations console, friendly and clean.
+   IDEA: a city sanitation office dashboard, every bin a green pin on the ward map.
+   PICTURE: line chart of fill, ward map with pins, weekly bars, per-bin bars, pickup form.
+   COLOUR and TYPE: forest-green header, warm paper background, white cards, two greens for data; Inter.
+   LAYOUT: top bar, left sidebar, 3 cards over 2 cards; collapses to one column on phones. */
+:root{color-scheme:light;--bg:#f3f2ec;--card:#fff;--line:#e4e2da;--line2:#d6d4ca;--ink:#1e2a22;--mute:#6b7268;--dim:#9aa096;--hd:#24452f;--g7:#2f5d3d;--g5:#5f8a55;--g4:#86a878;--g2:#e2e8da;--g1:#eef2e8;--amber:#c9952b;--red:#c2473b;--sh:0 1px 2px rgba(30,42,34,.05),0 6px 20px -10px rgba(30,42,34,.12)}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:14.5px/1.5 Inter,"Segoe UI",Roboto,system-ui,sans-serif;overflow-x:clip}
+button,input,select{font:inherit;color:inherit}
+h1,h2,h3{margin:0;font-weight:600;letter-spacing:-.01em}
+.rise{animation:rise .6s cubic-bezier(.2,.8,.2,1) both;animation-delay:calc(var(--i,0)*80ms)}
+@keyframes rise{from{opacity:0;transform:translateY(14px)}}
+@keyframes pulse{0%{transform:scale(1);opacity:.5}100%{transform:scale(2.6);opacity:0}}
+@keyframes spin{to{transform:rotate(360deg)}}
+:focus-visible{outline:2px solid var(--g5);outline-offset:2px}
+/* extra motion */
+.brand svg{animation:spinIn 1.1s cubic-bezier(.3,1.3,.5,1) both;transition:transform .8s cubic-bezier(.3,1.4,.5,1)}
+.brand:hover svg{transform:rotate(360deg)}
+@keyframes spinIn{from{transform:rotate(-200deg) scale(.4);opacity:0}}
+.vh h1{position:relative}
+.vh h1::after{content:"";position:absolute;left:0;bottom:-7px;width:38px;height:3px;border-radius:3px;background:var(--g4);transform-origin:left;animation:bar .8s .2s cubic-bezier(.2,.8,.2,1) both}
+@keyframes bar{from{transform:scaleX(0)}}
+.g3>.card,.g2>.card,.sg>.card{transition:translate .35s cubic-bezier(.2,.8,.2,1),box-shadow .35s}
+.g3>.card:hover,.g2>.card:hover,.sg>.card:hover{translate:0 -4px;box-shadow:0 2px 4px rgba(30,42,34,.05),0 20px 40px -16px rgba(30,42,34,.25)}
+.side>.sn{animation:slideIn .55s cubic-bezier(.2,.8,.2,1) both}
+.side>.sn:nth-of-type(2){animation-delay:.06s}.side>.sn:nth-of-type(3){animation-delay:.12s}.side>.sn:nth-of-type(4){animation-delay:.18s}.side>.sn:nth-of-type(5){animation-delay:.24s}.side>.sn:nth-of-type(6){animation-delay:.3s}
+@keyframes slideIn{from{opacity:0;transform:translateX(-18px)}}
+.rowin{animation:rise .45s cubic-bezier(.2,.8,.2,1) both;animation-delay:calc(var(--i,0)*45ms)}
+.ib.ring svg{animation:ring .9s ease-in-out}
+@keyframes ring{15%{transform:rotate(16deg)}35%{transform:rotate(-13deg)}55%{transform:rotate(9deg)}75%{transform:rotate(-5deg)}}
+.leafc{position:fixed;width:10px;height:15px;border-radius:0 100% 0 100%;z-index:90;pointer-events:none}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<!-- ================= TOP BAR ================= -->
+<style>
+.top{position:sticky;top:0;z-index:40;height:62px;background:var(--hd);color:#fff;display:flex;align-items:center;padding:0 18px;gap:18px;box-shadow:0 2px 10px rgba(0,0,0,.12)}
+.brand{display:flex;align-items:center;gap:10px;flex:none;width:200px}
+.brand svg{width:34px;height:34px;flex:none}
+.brand b{display:block;font-size:16px;line-height:1.1;font-weight:600}
+.brand small{display:block;font-size:12.5px;opacity:.85;line-height:1.2}
+.crumb{display:flex;align-items:center;gap:10px;height:62px;padding:0 22px;border-left:1px solid rgba(255,255,255,.14);border-right:1px solid rgba(255,255,255,.14);background:none;border-top:0;border-bottom:0;color:#fff;cursor:pointer;font-size:14.5px}
+.crumb svg{width:20px;height:20px}
+.tnav{display:flex;height:62px;gap:4px;margin-left:30px}
+.tnav button{position:relative;background:none;border:0;color:rgba(255,255,255,.82);padding:0 20px;cursor:pointer;font-size:14.5px;transition:color .2s}
+.tnav button::after{content:"";position:absolute;left:12px;right:12px;bottom:0;height:3px;border-radius:3px 3px 0 0;background:#a9c99a;transform:scaleX(0);transition:transform .35s cubic-bezier(.3,1.4,.5,1)}
+.tnav button.on{color:#cfe3c4}.tnav button.on::after{transform:scaleX(1)}
+.tnav button:hover{color:#fff}
+.tools{margin-left:auto;display:flex;align-items:center;gap:6px}
+.ib{position:relative;width:44px;height:44px;display:grid;place-items:center;border:0;background:none;color:#fff;border-radius:10px;cursor:pointer;transition:background .2s}
+.ib:hover{background:rgba(255,255,255,.1)}
+.ib svg{width:21px;height:21px}
+.ib .dot{position:absolute;top:10px;right:11px;width:8px;height:8px;border-radius:50%;background:#e2574c;box-shadow:0 0 0 2px var(--hd);transform:scale(0);transition:transform .3s cubic-bezier(.3,1.8,.5,1)}
+.ib .dot.on{transform:scale(1)}
+.srch{width:0;opacity:0;height:36px;border-radius:9px;border:0;padding:0;background:rgba(255,255,255,.14);color:#fff;outline:none;transition:width .35s,opacity .3s,padding .3s;font-size:14px}
+.srch.on{width:200px;opacity:1;padding:0 12px}
+.srch::placeholder{color:rgba(255,255,255,.7)}
+.me{display:flex;align-items:center;gap:6px;background:none;border:0;color:#fff;cursor:pointer;padding:4px 6px;border-radius:10px;min-height:44px}
+.me i{width:36px;height:36px;border-radius:50%;background:#e9efe2;color:var(--hd);display:grid;place-items:center;font-style:normal;font-weight:700;font-size:13px;box-shadow:0 0 0 2px rgba(255,255,255,.35)}
+.me svg{width:16px;height:16px}
+@media(max-width:1000px){.tnav{display:none}.brand{width:auto}}
+@media(max-width:640px){.brand small{display:none}.crumb span{display:none}.crumb{padding:0 12px}.srch.on{width:130px}.top{gap:8px;padding:0 10px}}
+</style>
+<header class="top">
+  <div class="brand">
+    <svg viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="20" r="19" fill="#3d6346"/><g fill="none" stroke="#a9c99a" stroke-width="3.2" stroke-linecap="round"><path id="rc" d="M13 15.5a9 9 0 0 1 12.5-3.2"/><use href="#rc" transform="rotate(120 20 20)"/><use href="#rc" transform="rotate(240 20 20)"/></g><g fill="#a9c99a"><path id="rh" d="M24.2 8.6l4.6 4.5-6.2 1.6z"/><use href="#rh" transform="rotate(120 20 20)"/><use href="#rh" transform="rotate(240 20 20)"/></g></svg>
+    <div><b>EcoBin</b><small>Clean City, Smart Bins</small></div>
+  </div>
+  <button class="crumb" id="menuBtn" aria-label="Toggle menu"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 7h16M4 12h16M4 17h16"/></svg><span id="crumbTxt">Dashboard</span></button>
+  <nav class="tnav" id="tnav"><button data-view="dash" class="on" data-i18n="nav_dash">Dashboard</button><button data-view="bins" data-i18n="nav_bins">Bins</button><button data-view="alerts" data-i18n="nav_alerts">Alerts</button><button data-view="collect" data-i18n="nav_collect">Collection</button><button data-view="about" data-i18n="nav_about">About</button></nav>
+  <div class="tools">
+    <input class="srch" id="srch" type="search" placeholder="Search bins…" aria-label="Search bins">
+    <button class="ib" id="srchBtn" aria-label="Search"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="11" cy="11" r="6.5"/><path d="m20 20-4.2-4.2"/></svg></button>
+    <button class="ib" data-view="settings" aria-label="Settings"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></button>
+    <button class="ib" id="bell" aria-label="Notifications"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M6 16V11a6 6 0 1 1 12 0v5l1.5 2h-15z"/><path d="M10 20a2 2 0 0 0 4 0"/></svg><i class="dot" id="bellDot"></i></button>
+    <button class="me" id="meBtn" aria-label="Account"><i>MC</i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m6 9 6 6 6-6"/></svg></button>
+  </div>
+</header>
+
+<!-- ================= SIDEBAR ================= -->
+<style>
+.shell{display:grid;grid-template-columns:240px minmax(0,1fr);min-height:calc(100vh - 62px)}
+.side{position:sticky;top:62px;height:calc(100vh - 62px);border-right:1px solid var(--line);padding:16px 10px 12px;display:flex;flex-direction:column;background:var(--bg);overflow-y:auto}
+.sn{display:flex;align-items:center;gap:12px;width:100%;min-height:46px;padding:0 14px;border:0;background:none;border-radius:10px;cursor:pointer;font-size:15px;color:var(--ink);text-align:left;transition:background .2s}
+.sn:hover{background:#eae9e1}
+.sn.on{background:var(--g2);font-weight:500}
+.sn svg{width:20px;height:20px;flex:none;color:#3b4a3f}
+.sn .cv{margin-left:auto;width:16px;height:16px;transition:transform .3s}
+.sn.open .cv{transform:rotate(180deg)}
+.sub{overflow:hidden;max-height:0;transition:max-height .45s cubic-bezier(.2,.8,.2,1)}
+.sub.open{max-height:520px}
+.sub button{display:flex;align-items:center;gap:10px;width:100%;min-height:36px;padding:0 12px 0 46px;border:0;background:none;cursor:pointer;font-size:13.5px;color:var(--mute);border-radius:8px;text-align:left}
+.sub button:hover{background:#eae9e1;color:var(--ink)}
+.sub button i{width:8px;height:8px;border-radius:50%;flex:none}
+.sub button em{margin-left:auto;font-style:normal;font-variant-numeric:tabular-nums;font-weight:600;color:var(--ink)}
+.sub button span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.illo{margin-top:auto;padding:16px 10px 6px;display:grid;place-items:center}
+.illo svg{width:150px;height:140px}
+.leaf{transform-box:fill-box;transform-origin:bottom center;animation:sway 5s ease-in-out infinite}
+@keyframes sway{50%{transform:rotate(4deg)}}
+.conn{display:flex;align-items:center;gap:10px;border-top:1px solid var(--line);padding:14px 14px 4px;font-size:13.5px;color:var(--mute)}
+.conn i{position:relative;width:9px;height:9px;border-radius:50%;background:var(--g5);flex:none}
+.conn i::after{content:"";position:absolute;inset:0;border-radius:50%;background:inherit;animation:pulse 1.8s infinite}
+.conn.err i{background:var(--red)}.conn.wait i{background:var(--amber)}
+.conn b{color:var(--ink);font-weight:500}
+.scrim{display:none}
+@media(max-width:900px){.shell{grid-template-columns:minmax(0,1fr)}.side{position:fixed;left:0;top:62px;z-index:35;width:260px;transform:translateX(-102%);transition:transform .4s cubic-bezier(.2,.8,.2,1);box-shadow:10px 0 40px rgba(0,0,0,.12)}.side.open{transform:none}.scrim.on{display:block;position:fixed;inset:62px 0 0;z-index:34;background:rgba(20,30,24,.25)}}
+</style>
+<div class="shell">
+<aside class="side" id="side">
+  <button class="sn on" data-view="dash"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M4 11.5 12 5l8 6.5V19a1 1 0 0 1-1 1h-4.5v-5h-5v5H5a1 1 0 0 1-1-1z"/></svg><span data-i18n="nav_dash">Dashboard</span></button>
+  <button class="sn" data-tog="subBins"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M4 7h16M9 7V5a1.5 1.5 0 0 1 1.5-1.5h3A1.5 1.5 0 0 1 15 5v2M6 7l1.1 12.6a1.5 1.5 0 0 0 1.5 1.4h6.8a1.5 1.5 0 0 0 1.5-1.4L18 7M10 11v6M14 11v6"/></svg><span data-i18n="nav_bins">Bin Status</span><svg class="cv" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m6 9 6 6 6-6"/></svg></button>
+  <div class="sub" id="subBins"></div>
+  <button class="sn" data-view="alerts"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M6 16V11a6 6 0 1 1 12 0v5l1.5 2h-15z"/><path d="M10 20a2 2 0 0 0 4 0"/></svg><span data-i18n="nav_alerts">Alerts</span></button>
+  <button class="sn" data-tog="subCol"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><rect x="4" y="5" width="16" height="15" rx="2"/><path d="M4 10h16M9 3v4M15 3v4"/></svg><span data-i18n="nav_collect">Collection</span><svg class="cv" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m6 9 6 6 6-6"/></svg></button>
+  <div class="sub" id="subCol"><button data-view="collect"><span data-i18n="col_schedule_pickup">Schedule pickup</span></button><button data-view="collect" data-scroll="planList"><span data-i18n="col_scheduled">Scheduled pickups</span><em id="planN">0</em></button></div>
+  <button class="sn" data-view="settings"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><circle cx="12" cy="12" r="3"/><path d="M12 2.5v2.2M12 19.3v2.2M4.6 4.6l1.6 1.6M17.8 17.8l1.6 1.6M2.5 12h2.2M19.3 12h2.2M4.6 19.4l1.6-1.6M17.8 6.2l1.6-1.6"/></svg><span data-i18n="nav_settings">Settings</span></button>
+  <button class="sn" data-view="about"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8h.01"/></svg><span data-i18n="nav_about">About</span></button>
+  <div class="illo" aria-hidden="true">
+    <svg viewBox="0 0 150 140">
+      <ellipse cx="75" cy="128" rx="58" ry="8" fill="#e3e6da"/>
+      <circle cx="72" cy="86" r="48" fill="#e6eadf"/>
+      <g class="leaf"><path d="M98 112C100 80 104 52 120 30" fill="none" stroke="#6f9461" stroke-width="2"/><ellipse cx="121" cy="34" rx="5" ry="11" fill="#7fa36f" transform="rotate(30 121 34)"/><ellipse cx="112" cy="50" rx="5" ry="12" fill="#8fb47e" transform="rotate(-40 112 50)"/><ellipse cx="117" cy="62" rx="5" ry="12" fill="#6f9461" transform="rotate(55 117 62)"/><ellipse cx="104" cy="70" rx="5" ry="12" fill="#7fa36f" transform="rotate(-50 104 70)"/></g>
+      <g class="leaf" style="animation-delay:-2s"><path d="M52 112C48 86 40 64 26 48" fill="none" stroke="#6f9461" stroke-width="2"/><ellipse cx="27" cy="50" rx="5" ry="11" fill="#8fb47e" transform="rotate(-35 27 50)"/><ellipse cx="38" cy="64" rx="5" ry="12" fill="#6f9461" transform="rotate(40 38 64)"/><ellipse cx="33" cy="76" rx="5" ry="11" fill="#7fa36f" transform="rotate(-60 33 76)"/></g>
+      <path d="M50 78h50l-5 46a5 5 0 0 1-5 4.5H60a5 5 0 0 1-5-4.5z" fill="#7fa36f"/>
+      <rect x="46" y="70" width="58" height="9" rx="4" fill="#5f8a55"/><rect x="67" y="65" width="16" height="6" rx="3" fill="#5f8a55"/>
+      <g fill="none" stroke="#eef4e8" stroke-width="2.6" stroke-linecap="round"><path id="r2" d="M69 96a8 8 0 0 1 10-3"/><use href="#r2" transform="rotate(120 75 101)"/><use href="#r2" transform="rotate(240 75 101)"/></g>
+    </svg>
+  </div>
+  <div class="conn wait" id="conn"><i></i><span><b id="connA">Connecting</b><br><span id="connB">—</span></span></div>
+</aside>
+<div class="scrim" id="scrim"></div>
+
+<main id="main">
+<style>
+main{padding:26px 26px 150px;max-width:1500px;width:100%}
+.view{display:none}.view.on{display:block;animation:rise .45s cubic-bezier(.2,.8,.2,1) both}
+.vh{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:20px;flex-wrap:wrap}
+.vh h1{font-size:28px;line-height:1.1}
+.pick{display:inline-flex;align-items:center;gap:10px;height:42px;padding:0 14px;border:1px solid var(--line2);background:#fff;border-radius:10px;cursor:pointer;font-size:14.5px;box-shadow:var(--sh)}
+.pick svg{width:18px;height:18px}
+.card{position:relative;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:18px 18px 14px;box-shadow:var(--sh);overflow:hidden}
+.ch{display:flex;align-items:flex-start;justify-content:space-between;gap:10px;margin-bottom:8px}
+.ch h2{font-size:16.5px;line-height:1.3}
+.ch p{margin:2px 0 0;font-size:13px;color:var(--mute)}
+.keb{width:36px;height:36px;margin:-6px -8px 0 0;border:0;background:none;border-radius:8px;display:grid;place-items:center;cursor:pointer;flex:none;color:#444}
+.keb:hover{background:#f0efe9}
+.keb svg{width:18px;height:18px}
+.g3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:20px;margin-bottom:20px}
+.g2{display:grid;grid-template-columns:minmax(0,1.45fr) minmax(0,1fr);gap:20px}
+.fig{position:relative;height:220px}
+.fig>svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+.legend{display:flex;justify-content:center;gap:18px;font-size:12.5px;color:var(--mute);margin-top:4px}
+.legend span{display:inline-flex;align-items:center;gap:6px}.legend i{width:10px;height:10px;border-radius:2px}
+.tip{position:absolute;pointer-events:none;background:#2a3a2f;color:#fff;font-size:12px;line-height:1.35;padding:6px 9px;border-radius:6px;opacity:0;transform:translate(-50%,-100%);transition:opacity .15s;white-space:nowrap;z-index:3}
+.tip::after{content:"";position:absolute;left:50%;bottom:-5px;margin-left:-5px;border:5px solid transparent;border-bottom:0;border-top-color:#2a3a2f}
+.bar{transform-box:fill-box;transform-origin:bottom;animation:grow .9s cubic-bezier(.2,.8,.2,1) both}
+@keyframes grow{from{transform:scaleY(0)}}
+.ln{stroke-dasharray:var(--l);stroke-dashoffset:var(--l);animation:dl 1.6s cubic-bezier(.4,0,.2,1) forwards}
+@keyframes dl{to{stroke-dashoffset:0}}
+@media(max-width:1180px){.g3{grid-template-columns:repeat(2,minmax(0,1fr))}.g3>.card:last-child{grid-column:span 2}.g2{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:700px){main{padding:18px 12px 30px}.g3{grid-template-columns:minmax(0,1fr)}.g3>.card:last-child{grid-column:auto}.vh h1{font-size:24px}}
+</style>
+
+<!-- ===== DASHBOARD ===== -->
+<style>
+.map{position:relative;height:222px;border-radius:8px;overflow:hidden;background:#e8e6de;margin-top:4px}
+.map svg{position:absolute;inset:0;width:100%;height:100%}
+.zoom{position:absolute;left:8px;top:8px;display:grid;background:#fff;border:1px solid var(--line2);border-radius:5px;overflow:hidden;z-index:2}
+.zoom button{width:30px;height:28px;border:0;background:#fff;cursor:pointer;font-size:17px;line-height:1}
+.zoom button+button{border-top:1px solid var(--line)}
+.mapcard{position:absolute;left:8px;bottom:8px;background:rgba(255,255,255,.95);border:1px solid var(--line);border-radius:6px;padding:7px 10px;font-size:12px;min-width:150px;z-index:2}
+.mapcard b{display:block;font-size:13px;font-weight:600}
+.trk{height:6px;border-radius:6px;background:#e7e6df;overflow:hidden;margin:5px 0 4px}
+.trk i{display:block;height:100%;border-radius:6px;background:var(--g7);transition:width 1s cubic-bezier(.2,.8,.2,1)}
+.attr{position:absolute;right:6px;bottom:4px;font-size:10.5px;color:#6b7268;background:rgba(255,255,255,.7);padding:0 4px;border-radius:3px}
+.pin{cursor:pointer}
+.pin .body{transform-box:fill-box;transform-origin:bottom center;transition:transform .25s}
+.pin:hover .body{transform:scale(1.25)}
+.drop{animation:drop .7s cubic-bezier(.3,1.5,.5,1) both}
+@keyframes drop{from{transform:translateY(-30px);opacity:0}}
+.pr{transform-box:fill-box;transform-origin:center;animation:pulse 2.2s ease-out infinite}
+.mtip{position:absolute;pointer-events:none;background:#fff;border:1px solid var(--line2);box-shadow:var(--sh);border-radius:6px;padding:5px 8px;font-size:12px;transform:translate(-50%,-130%);white-space:nowrap;opacity:0;transition:opacity .15s;z-index:3}
+.form{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px 22px;margin-top:14px}
+.fl span{display:block;font-size:13.5px;font-weight:500;margin-bottom:7px}
+.fl input,.fl select{width:100%;height:44px;border:1px solid var(--line2);border-radius:7px;background:#fff;padding:0 12px;font-size:15px;outline:none;transition:border-color .2s,box-shadow .2s}
+.fl input:focus,.fl select:focus{border-color:var(--g5);box-shadow:0 0 0 3px rgba(95,138,85,.15)}
+.btn{position:relative;overflow:hidden;display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:44px;padding:0 22px;border-radius:7px;border:1px solid var(--line2);background:#fff;cursor:pointer;font-size:14.5px;font-weight:500;transition:transform .15s,background .2s,box-shadow .2s}
+.btn:active{transform:scale(.97)}
+.btn.pri{background:var(--g7);border-color:var(--g7);color:#fff}
+.btn.pri:hover{background:#28513a;box-shadow:0 8px 20px -8px rgba(47,93,61,.6)}
+.btn.red{color:var(--red);border-color:#e6c3bd;background:#fdf6f4}
+.btn.sm{min-height:36px;padding:0 12px;font-size:13px}
+.btn svg{width:17px;height:17px}
+.btn.busy{pointer-events:none;opacity:.75}
+.btn:disabled{opacity:.45;pointer-events:none}
+.ripple{position:absolute;border-radius:50%;background:rgba(255,255,255,.45);transform:scale(0);animation:rip .6s ease-out forwards;pointer-events:none}
+@keyframes rip{to{transform:scale(4);opacity:0}}
+.sched{padding-bottom:22px}
+.sched .go{grid-column:1/2;margin-top:6px}
+.corner{position:absolute;right:-6px;bottom:-8px;width:90px;height:90px;pointer-events:none}
+@media(max-width:560px){.form{grid-template-columns:minmax(0,1fr)}.sched .go{grid-column:auto}.corner{display:none}}
+</style>
+<section class="view on" id="v-dash">
+  <div class="vh"><h1>Dashboard</h1>
+    <div style="display:flex;gap:10px;flex-wrap:wrap;align-items:center">
+      <button class="pick" id="srcBtn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><ellipse cx="12" cy="6" rx="7" ry="2.8"/><path d="M5 6v12c0 1.5 3.1 2.8 7 2.8s7-1.3 7-2.8V6M5 12c0 1.5 3.1 2.8 7 2.8s7-1.3 7-2.8"/></svg><span id="srcTxt">Demo data</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m6 9 6 6 6-6"/></svg></button>
+      <button class="pick" id="reportBtn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" width="18" height="18"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6M16 13H8M16 17H8M10 9H8"/></svg><span data-i18n="daily_report">Daily report</span></button>
+    </div>
+  </div>
+  <div class="g3">
+    <div class="card rise" style="--i:1">
+      <div class="ch"><div><h2 data-i18n="card_fill_overview">Fill Level Overview</h2><p id="lineSub">Average fill of all bins, last 24 hours</p></div><button class="keb" data-menu="line" aria-label="Chart options"><svg viewBox="0 0 24 24" fill="currentColor"><circle cx="12" cy="5" r="1.8"/><circle cx="12" cy="12" r="1.8"/><circle cx="12" cy="19" r="1.8"/></svg></button></div>
+      <div class="fig" id="fLine"><svg></svg><div class="tip"></div></div>
+    </div>
+    <div class="card rise" style="--i:2">
+      <div class="ch"><div><h2 data-i18n="card_bin_status">Bin Status</h2><p>Real-time bin fill levels by location</p></div><button class="keb" data-menu="map" aria-label="Map options"><svg viewBox="0 0 24 24" fill="currentColor"><circle cx="12" cy="5" r="1.8"/><circle cx="12" cy="12" r="1.8"/><circle cx="12" cy="19" r="1.8"/></svg></button></div>
+      <div class="map" id="map">
+        <div class="zoom"><button id="zIn" aria-label="Zoom in">+</button><button id="zOut" aria-label="Zoom out">−</button></div>
+        <svg id="mapSvg" viewBox="0 0 400 230" preserveAspectRatio="xMidYMid slice"><g id="mapBase"></g><g id="mapPins"></g></svg>
+        <div class="mapcard"><b>Bin Status</b><div class="trk"><i id="mapBar" style="width:0"></i></div><span id="mapTxt">Real-time bin fill levels</span></div>
+        <span class="attr">EcoBin city map</span>
+        <div class="mtip" id="mtip"></div>
+      </div>
+    </div>
+    <div class="card rise" style="--i:3">
+      <div class="ch"><div><h2 data-i18n="card_weekly_trends">Weekly Trends</h2><p>Full-bin alerts and pickups per day</p></div><button class="keb" data-menu="week" aria-label="Chart options"><svg viewBox="0 0 24 24" fill="currentColor"><circle cx="12" cy="5" r="1.8"/><circle cx="12" cy="12" r="1.8"/><circle cx="12" cy="19" r="1.8"/></svg></button></div>
+      <div class="fig" id="fWeek" style="height:196px"><svg></svg><div class="tip"></div></div>
+      <div class="legend"><span><i style="background:var(--g7)"></i><span data-i18n="legend_full_alerts">Full alerts</span></span><span><i style="background:var(--g4)"></i><span data-i18n="legend_pickups">Pickups</span></span></div>
+    </div>
+  </div>
+  <div class="g2">
+    <div class="card rise" style="--i:4">
+      <div class="ch"><div><h2 data-i18n="card_fill_by_bin">Fill Level by Bin</h2><p>Current fill and 24-hour average, tap a bar to open the bin</p></div><button class="keb" data-menu="bins" aria-label="Chart options"><svg viewBox="0 0 24 24" fill="currentColor"><circle cx="12" cy="5" r="1.8"/><circle cx="12" cy="12" r="1.8"/><circle cx="12" cy="19" r="1.8"/></svg></button></div>
+      <div style="overflow-x:auto"><div class="fig" id="fBins" style="height:226px;min-width:520px"><svg></svg><div class="tip"></div></div></div>
+      <div class="legend"><span><i style="background:var(--g7)"></i><span data-i18n="legend_fill_now">Fill now</span></span><span><i style="background:var(--g4)"></i><span data-i18n="legend_24h_avg">24 h average</span></span><span><i style="background:var(--red);height:2px"></i><span data-i18n="legend_alert_level">Alert level</span></span></div>
+    </div>
+    <div class="card sched rise" style="--i:5">
+      <div class="ch"><div><h2 data-i18n="card_schedule">Schedule Collection</h2><p>Book a pickup crew for a bin and notify the municipal team</p></div></div>
+      <form class="form" data-form>
+        <label class="fl"><span data-i18n="form_bin">Bin</span><select name="bin" required></select></label>
+        <label class="fl"><span data-i18n="form_crew">Pickup crew</span><select name="crew"><option>Crew A · Truck 1</option><option>Crew B · Truck 2</option><option>Crew C · Mini truck</option><option>Night crew · Truck 3</option><option>Crew D · Truck 4</option></select></label>
+        <label class="fl"><span data-i18n="form_date">Pickup date</span><input type="date" name="date" required></label>
+        <label class="fl"><span data-i18n="form_slot">Time slot</span><select name="slot"><option>06:00 – 09:00</option><option>09:00 – 12:00</option><option>12:00 – 15:00</option><option>15:00 – 18:00</option><option>21:00 – 00:00</option></select></label>
+        <button class="btn pri go" type="submit" data-i18n="btn_schedule_pickup">Schedule Pickup</button>
+      </form>
+      <svg class="corner" viewBox="0 0 90 90" aria-hidden="true"><g class="leaf"><path d="M60 92C58 70 62 50 76 32" fill="none" stroke="#5f8a55" stroke-width="1.6"/><ellipse cx="77" cy="34" rx="5" ry="12" fill="#5f8a55" transform="rotate(35 77 34)"/><ellipse cx="66" cy="50" rx="5" ry="12" fill="#7fa36f" transform="rotate(-35 66 50)"/><ellipse cx="74" cy="60" rx="5" ry="11" fill="#86a878" transform="rotate(60 74 60)"/><ellipse cx="60" cy="68" rx="4.5" ry="11" fill="#5f8a55" transform="rotate(-50 60 68)"/></g></svg>
+    </div>
+  </div>
+</section>
+
+<!-- ===== BINS ===== -->
+<style>
+.tbl{width:100%;border-collapse:collapse;font-size:14px}
+.tbl th{font-size:12.5px;font-weight:500;color:var(--mute);text-align:left;padding:10px 12px;border-bottom:1px solid var(--line)}
+.tbl th.sortable{padding:0}
+.tbl th.sortable button{display:flex;align-items:center;gap:5px;width:100%;height:100%;padding:10px 12px;border:0;background:none;cursor:pointer;font:inherit;font-size:12.5px;font-weight:500;color:var(--mute);text-align:left;white-space:nowrap}
+.tbl th.sortable button:hover{color:var(--ink)}
+.tbl th.sortable button.act{color:var(--ink);font-weight:600}
+.tbl th.sortable button .arr{font-style:normal;font-size:11px;opacity:.5;line-height:1}
+.tbl th.sortable button.act .arr{opacity:1}
+.tbl td{padding:12px;border-bottom:1px solid var(--line);vertical-align:middle}
+.tbl tr:last-child td{border-bottom:0}
+.tbl tbody tr{cursor:pointer;transition:background .2s}
+.tbl tbody tr:hover{background:#f8f8f4}
+.tbl .r{text-align:right;font-variant-numeric:tabular-nums}
+.nm b{display:block;font-weight:600}.nm small{color:var(--mute);font-size:12.5px}
+.fb{display:flex;align-items:center;gap:10px;min-width:150px}
+.fb .trk{flex:1;margin:0;height:8px}
+.fb em{font-style:normal;font-weight:600;width:42px;text-align:right;font-variant-numeric:tabular-nums}
+.chip{display:inline-flex;align-items:center;gap:6px;font-size:12px;font-weight:600;padding:3px 9px;border-radius:20px;white-space:nowrap}
+.chip i{width:7px;height:7px;border-radius:50%;background:currentColor}
+.tools2{display:flex;gap:10px;flex-wrap:wrap}
+.tools2 input{height:42px;border:1px solid var(--line2);border-radius:10px;padding:0 12px;width:240px;background:#fff;font-size:15px;outline:none}
+.seg{display:inline-flex;border:1px solid var(--line2);border-radius:10px;overflow:hidden;background:#fff}
+.seg button{border:0;background:none;padding:0 14px;height:40px;cursor:pointer;font-size:13.5px;color:var(--mute);transition:background .2s,color .2s}
+.seg button.on{background:var(--g2);color:var(--ink);font-weight:600}
+.scroll{overflow-x:auto}
+.empty{padding:28px;text-align:center;color:var(--mute)}
+@media(max-width:700px){.stack thead{display:none}.stack tr{display:grid;padding:10px 4px;border-bottom:1px solid var(--line)}.stack td{display:flow-root;border:0;padding:4px 8px 4px 8.5em;text-align:start}.stack td::before{content:attr(data-l);float:left;width:8em;margin-left:-8.5em;color:var(--mute);font-size:12.5px}.stack td.r{text-align:start}.tools2 input{width:100%}}
+</style>
+<section class="view" id="v-bins">
+  <div class="vh"><h1 data-i18n="nav_bins">Bins</h1><div class="tools2"><input id="q" type="search" data-i18n-ph="search_placeholder" placeholder="Search name, ID or ward"><div class="seg" id="fseg"><button data-f="all" class="on" data-i18n="filter_all">All</button><button data-f="full" data-i18n="filter_full">Full</button><button data-f="high" data-i18n="filter_high">High</button><button data-f="off" data-i18n="filter_offline">Offline</button></div><button class="btn sm" id="csvBtn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" width="15" height="15"><path d="M12 3v12m0 0-4-4m4 4 4-4M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2"/></svg><span data-i18n="btn_download_csv">Download CSV</span></button></div></div>
+  <div class="card" style="padding:6px 8px"><div class="scroll"><table class="tbl stack"><thead><tr><th class="sortable"><button data-col="name"><span data-i18n="th_bin">Bin</span><i class="arr"></i></button></th><th class="sortable"><button data-col="zone"><span data-i18n="th_ward">Ward</span><i class="arr"></i></button></th><th class="sortable"><button data-col="fill"><span data-i18n="th_fill">Fill level</span><i class="arr"></i></button></th><th data-i18n="th_status">Status</th><th data-i18n="th_lid">Lid</th><th class="sortable"><button data-col="updated"><span data-i18n="th_updated">Updated</span><i class="arr"></i></button></th><th></th></tr></thead><tbody id="binRows"></tbody></table></div></div>
+</section>
+
+<!-- ===== ALERTS ===== -->
+<section class="view" id="v-alerts">
+  <div class="vh"><h1 data-i18n="nav_alerts">Alerts</h1><span style="color:var(--mute);font-size:13.5px" data-i18n="alerts_subtitle">Sent to the Municipal Corporation through IFTTT</span></div>
+  <div class="card" style="padding:6px 8px"><div class="scroll"><table class="tbl stack"><thead><tr><th data-i18n="th_time">Time</th><th data-i18n="th_type">Type</th><th data-i18n="th_bin">Bin</th><th data-i18n="th_ward">Ward</th><th class="r" data-i18n="th_fill_short">Fill</th><th data-i18n="th_municipal_notice">Municipal notice</th></tr></thead><tbody id="alertRows"></tbody></table></div></div>
+</section>
+
+<!-- ===== COLLECTION ===== -->
+<section class="view" id="v-collect">
+  <div class="vh"><h1 data-i18n="nav_collect">Collection</h1></div>
+  <div class="g2">
+    <div class="card" id="planList"><div class="ch"><div><h2 data-i18n="col_scheduled">Scheduled pickups</h2><p data-i18n="col_mark_done">Mark a pickup done when the crew has emptied the bin</p></div></div><div class="scroll"><table class="tbl stack"><thead><tr><th data-i18n="th_date">Date</th><th data-i18n="th_bin">Bin</th><th data-i18n="th_crew">Crew</th><th data-i18n="th_slot">Slot</th><th></th></tr></thead><tbody id="planRows"></tbody></table></div></div>
+    <div class="card sched"><div class="ch"><div><h2 data-i18n="card_schedule">Schedule Collection</h2><p>Book a pickup crew for a bin and notify the municipal team</p></div></div>
+      <form class="form" data-form>
+        <label class="fl"><span data-i18n="form_bin">Bin</span><select name="bin" required></select></label>
+        <label class="fl"><span data-i18n="form_crew">Pickup crew</span><select name="crew"><option>Crew A · Truck 1</option><option>Crew B · Truck 2</option><option>Crew C · Mini truck</option><option>Night crew · Truck 3</option><option>Crew D · Truck 4</option></select></label>
+        <label class="fl"><span data-i18n="form_date">Pickup date</span><input type="date" name="date" required></label>
+        <label class="fl"><span data-i18n="form_slot">Time slot</span><select name="slot"><option>06:00 – 09:00</option><option>09:00 – 12:00</option><option>12:00 – 15:00</option><option>15:00 – 18:00</option><option>21:00 – 00:00</option></select></label>
+        <button class="btn pri go" type="submit" data-i18n="btn_schedule_pickup">Schedule Pickup</button>
+      </form>
+    </div>
+  </div>
+</section>
+
+<!-- ===== SETTINGS ===== -->
+<style>
+.sg{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px}
+.sg .fl{display:block;margin-top:14px}
+.hint{font-size:12.5px;color:var(--mute);margin:8px 0 0}
+.hint code{background:var(--g1);padding:1px 5px;border-radius:4px;font-size:12px;overflow-wrap:anywhere}
+.row{display:flex;gap:10px;flex-wrap:wrap;margin-top:16px}
+input[type=range]{width:100%;accent-color:var(--g7);height:30px}
+.sw{display:flex;align-items:center;justify-content:space-between;margin-top:14px;font-size:13.5px;font-weight:500}
+.sw-track{position:relative;width:40px;height:22px;border-radius:11px;background:var(--line2);cursor:pointer;transition:background .2s;flex:none;border:0;padding:0}
+.sw-track.on{background:var(--g7)}
+.sw-track::after{content:"";position:absolute;left:3px;top:3px;width:16px;height:16px;border-radius:50%;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.2);transition:transform .2s}
+.sw-track.on::after{transform:translateX(18px)}
+#langEn.on,#langHi.on{background:var(--g2);font-weight:600}
+@media(max-width:900px){.sg{grid-template-columns:minmax(0,1fr)}}
+</style>
+<section class="view" id="v-settings">
+  <div class="vh"><h1 data-i18n="nav_settings">Settings</h1></div>
+  <div class="sg">
+    <div class="card"><h2 style="font-size:16.5px" data-i18n="set_data_source">Data source</h2>
+      <div class="seg" id="srcSeg" style="margin-top:14px"><button data-src="demo" data-i18n="src_demo">Demo data</button><button data-src="cloud" data-i18n="src_cloud">Cloud (Firebase)</button><button data-src="local" data-i18n="src_local">Direct ESP32</button></div>
+      <div data-g="demo"><p class="hint" data-i18n="src_demo_hint">12 simulated bins so you can try every screen. Switch to Cloud when your ESP32 bins report to Firebase.</p></div>
+      <div data-g="cloud"><label class="fl"><span data-i18n="set_fb_url">Firebase Realtime Database URL</span><input id="sFb" type="url" placeholder="https://your-project-default-rtdb.firebaseio.com"></label><label class="fl"><span data-i18n="set_fb_secret">Database secret (blank in test mode)</span><input id="sSec" type="password" autocomplete="off"></label><p class="hint">Bins write <code>/bins/&lt;BIN_ID&gt;</code>; lid commands go to <code>/commands/&lt;BIN_ID&gt;</code>.</p></div>
+      <div data-g="local"><label class="fl"><span data-i18n="set_esp_ip">ESP32 IP address (same Wi-Fi)</span><input id="sIp" type="text" placeholder="192.168.1.45"></label><p class="hint" data-i18n="set_esp_hint">The bin prints its IP on the Serial Monitor at boot. Open this file from your computer, not from an https website, or the browser blocks the http:// call.</p></div>
+      <div class="row"><button class="btn pri" id="saveSrc" data-i18n="btn_save_connect">Save and connect</button></div><p class="hint" id="srcInfo"></p>
+    </div>
+    <div class="card"><h2 style="font-size:16.5px" data-i18n="set_ifttt_heading">Municipal alerts (IFTTT)</h2>
+      <label class="fl"><span data-i18n="set_ifttt_key">IFTTT Webhooks key</span><input id="sKey" type="password" autocomplete="off" placeholder="from ifttt.com/maker_webhooks"></label>
+      <label class="fl"><span data-i18n="set_ifttt_event">Pickup event name (sent from this page)</span><input id="sEvt" type="text" placeholder="ecobin_pickup"></label>
+      <p class="hint" data-i18n="set_ifttt_hint">The bin itself sends <code>ecobin_full</code> at the alert level. This page sends the pickup event when you schedule a collection or press Alert municipal team.</p>
+      <div class="row"><button class="btn" id="saveKey" data-i18n="btn_save">Save</button><button class="btn red" id="testKey" data-i18n="btn_test_alert">Send test alert</button></div>
+    </div>
+    <div class="card"><h2 style="font-size:16.5px" data-i18n="set_display_heading">Display</h2>
+      <label class="fl"><span data-i18n="set_city_label">City or corporation name</span><input id="sCity" type="text"></label>
+      <label class="fl"><span><i data-i18n="set_alert_level" style="font-style:normal">Alert level:</i> <b id="thV">90%</b></span><input id="sTh" type="range" min="60" max="100" step="5"></label>
+      <p class="hint" data-i18n="set_alert_hint">Keep this equal to <code>FULL_ALERT_PCT</code> in the ESP32 code.</p>
+      <div class="sw"><span data-i18n="set_sound">Sound alerts</span><button class="sw-track" id="sSound" aria-label="Toggle sound alerts"></button></div>
+      <div class="sw" style="margin-top:18px"><span data-i18n="set_language">Language</span><div style="display:flex;border:1px solid var(--line2);border-radius:8px;overflow:hidden;background:#fff"><button id="langEn" class="btn sm" style="border:0;border-radius:0;min-height:32px;padding:0 12px">English</button><button id="langHi" class="btn sm" style="border:0;border-left:1px solid var(--line2);border-radius:0;min-height:32px;padding:0 12px">हिंदी</button></div></div>
+    </div>
+  </div>
+</section>
+<section class="view" id="v-about">
+  <div class="vh"><h1 data-i18n="nav_about">About</h1></div>
+  <div class="sg">
+    <div class="card">
+      <div class="ch"><div><h2 style="font-size:16.5px">The Problem</h2><p style="margin:2px 0 0;font-size:13px;color:var(--mute)">Why EcoBin exists</p></div></div>
+      <p style="margin:14px 0 0;line-height:1.7">City bins overflow before scheduled collection trucks arrive. Overfull bins spill onto pavements, attract pests, and generate complaints — yet trucks still visit empty bins on a fixed route, wasting fuel and time.</p>
+      <p style="margin:10px 0 0;line-height:1.7">EcoBin replaces guesswork with real-time fill data, so the Municipal Corporation only dispatches a crew when a bin actually needs it.</p>
+    </div>
+    <div class="card">
+      <div class="ch"><div><h2 style="font-size:16.5px">The Team</h2><p style="margin:2px 0 0;font-size:13px;color:var(--mute)">NYPO 2026</p></div></div>
+      <p style="margin:14px 0 0;line-height:1.7">Built by <strong>Team ___</strong> for the National Young Programmers Olympiad (NYPO) 2026.</p>
+      <p style="margin:10px 0 0;line-height:1.7">The project demonstrates end-to-end IoT: physical sensor hardware, cloud data infrastructure, and a live operations dashboard — all in a single self-contained system.</p>
+    </div>
+    <div class="card" style="grid-column:1/-1">
+      <div class="ch"><div><h2 style="font-size:16.5px">How It Works</h2><p style="margin:2px 0 0;font-size:13px;color:var(--mute)">Hardware → Cloud → Dashboard → Alert</p></div></div>
+      <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:20px;margin-top:18px">
+        <div style="display:flex;flex-direction:column;gap:8px">
+          <div style="display:flex;align-items:center;gap:10px;font-weight:600;font-size:14.5px">
+            <span style="display:grid;place-items:center;width:34px;height:34px;border-radius:8px;background:var(--g1);color:var(--g7);flex:none">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" width="18" height="18"><rect x="4" y="7" width="16" height="13" rx="2"/><path d="M9 7V5a3 3 0 0 1 6 0v2"/><path d="M12 12v3"/></svg>
+            </span>Smart Bin (ESP32)
+          </div>
+          <p style="margin:0;font-size:13.5px;color:var(--mute);line-height:1.65">A front HC-SR04 ultrasonic sensor detects a hand and a servo motor opens the lid. A second HC-SR04 at the top measures how full the bin is. The lid can also be opened, held or closed from this dashboard. The ESP32 pushes readings to Firebase over Wi-Fi every 5 seconds.</p>
+        </div>
+        <div style="display:flex;flex-direction:column;gap:8px">
+          <div style="display:flex;align-items:center;gap:10px;font-weight:600;font-size:14.5px">
+            <span style="display:grid;place-items:center;width:34px;height:34px;border-radius:8px;background:var(--g1);color:var(--g7);flex:none">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" width="18" height="18"><ellipse cx="12" cy="6" rx="7" ry="2.8"/><path d="M5 6v12c0 1.5 3.1 2.8 7 2.8s7-1.3 7-2.8V6M5 12c0 1.5 3.1 2.8 7 2.8s7-1.3 7-2.8"/></svg>
+            </span>Firebase Cloud
+          </div>
+          <p style="margin:0;font-size:13.5px;color:var(--mute);line-height:1.65">Each bin writes its fill percentage, lid state, signal strength, and uptime to a path in Firebase Realtime Database. This dashboard subscribes to live updates using Server-Sent Events, so every operator sees changes within a second — no manual refresh needed.</p>
+        </div>
+        <div style="display:flex;flex-direction:column;gap:8px">
+          <div style="display:flex;align-items:center;gap:10px;font-weight:600;font-size:14.5px">
+            <span style="display:grid;place-items:center;width:34px;height:34px;border-radius:8px;background:var(--g1);color:var(--g7);flex:none">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" width="18" height="18"><path d="M6 16V11a6 6 0 1 1 12 0v5l1.5 2h-15z"/><path d="M10 20a2 2 0 0 0 4 0"/></svg>
+            </span>IFTTT Alerts
+          </div>
+          <p style="margin:0;font-size:13.5px;color:var(--mute);line-height:1.65">When a bin's fill level crosses the alert threshold, the ESP32 sends an <code style="background:var(--g1);padding:1px 5px;border-radius:4px;font-size:12px">ecobin_full</code> event to IFTTT Webhooks. IFTTT forwards it to the Municipal Corporation via email or messaging. The dashboard also sends a <code style="background:var(--g1);padding:1px 5px;border-radius:4px;font-size:12px">ecobin_pickup</code> event when a collection is scheduled manually.</p>
+        </div>
+        <div style="display:flex;flex-direction:column;gap:8px">
+          <div style="display:flex;align-items:center;gap:10px;font-weight:600;font-size:14.5px">
+            <span style="display:grid;place-items:center;width:34px;height:34px;border-radius:8px;background:var(--g1);color:var(--g7);flex:none">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" width="18" height="18"><path d="M4 11.5 12 5l8 6.5V19a1 1 0 0 1-1 1h-4.5v-5h-5v5H5a1 1 0 0 1-1-1z"/></svg>
+            </span>This Dashboard
+          </div>
+          <p style="margin:0;font-size:13.5px;color:var(--mute);line-height:1.65">A single HTML file — no server, no build step. It works in demo mode out of the box, connects to a live Firebase project when credentials are added, or talks directly to one ESP32 on the same Wi-Fi network. Operators can view fill trends, schedule pickups, open or close lids remotely, and download bin data as CSV.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+<p style="text-align:center;font-size:13px;color:#6b7268;margin-top:24px;">Made by Team ___ for NYPO 2026</p>
+</main>
+</div>
+
+<!-- ================= MASCOT: BINNY ================= -->
+<style>
+.mascot{position:fixed;right:22px;bottom:14px;z-index:50;display:flex;align-items:flex-end;gap:6px;pointer-events:none}
+.mbot{pointer-events:auto;width:100px;height:118px;border:0;background:none;padding:0;cursor:pointer;flex:none;animation:enter 1s .6s cubic-bezier(.3,1.5,.5,1) both}
+@keyframes enter{from{transform:translateY(140px)}}
+.mbot svg{width:100%;height:100%;overflow:visible}
+.mbody{transform-box:fill-box;transform-origin:center bottom;animation:bob 3s ease-in-out infinite}
+@keyframes bob{50%{transform:translateY(-6px)}}
+.mshadow{transform-box:fill-box;transform-origin:center;animation:shad 3s ease-in-out infinite}
+@keyframes shad{50%{transform:scaleX(.82);opacity:.07}}
+.mbot:hover .mbody{animation-duration:1.1s}
+.mbot.jump .mbody{animation:jump .7s cubic-bezier(.3,1.6,.5,1)}
+@keyframes jump{35%{transform:translateY(-26px) scaleY(1.04)}70%{transform:translateY(0) scaleY(.94)}}
+.meyes{transform-box:fill-box;transform-origin:center;animation:blink 4.6s infinite}
+@keyframes blink{0%,93%,100%{transform:scaleY(1)}96%{transform:scaleY(.08)}}
+.mlid{transform-box:fill-box;transform-origin:85% 100%;transition:transform .3s}
+.mbot.pop .mlid{animation:lidpop .8s cubic-bezier(.3,1.6,.5,1)}
+@keyframes lidpop{30%{transform:translateY(-16px) rotate(-16deg)}65%{transform:translateY(-3px) rotate(5deg)}}
+.msprout{transform-box:fill-box;transform-origin:bottom center;animation:sway 2.6s ease-in-out infinite}
+#mArmR{transform-box:fill-box;transform-origin:0% 100%}
+.mbot.wave #mArmR{animation:wave .45s ease-in-out 4}
+@keyframes wave{50%{transform:rotate(-32deg)}}
+#mSweat{opacity:0;transition:opacity .4s}
+.worried #mSweat{opacity:1;animation:drip 1.6s ease-in infinite}
+@keyframes drip{0%{transform:translateY(-3px);opacity:0}30%{opacity:1}100%{transform:translateY(8px);opacity:0}}
+.mbub{pointer-events:auto;position:relative;max-width:280px;margin-bottom:70px;background:#fff;border:1px solid var(--line);border-radius:16px 16px 4px 16px;box-shadow:0 18px 44px -12px rgba(20,30,24,.3);padding:12px 14px 12px;font-size:13.5px;line-height:1.45;transform-origin:100% 100%;transition:opacity .25s,transform .35s cubic-bezier(.3,1.5,.5,1)}
+.mbub.hide{opacity:0;transform:scale(.7) translateY(10px);pointer-events:none}
+.mbub b{color:var(--g7)}
+.mbub p{margin:0 18px 0 0;min-height:20px}
+.mx{position:absolute;top:4px;right:4px;width:28px;height:28px;border:0;background:none;border-radius:8px;cursor:pointer;color:var(--mute);font-size:18px;line-height:1}
+.mx:hover{background:var(--g1)}
+.mchips{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+.mchips:empty{display:none}
+.mchips button{border:1px solid var(--line2);background:var(--g1);color:var(--ink);border-radius:20px;padding:6px 11px;font-size:12.5px;cursor:pointer;transition:background .2s,transform .15s}
+.mchips button:hover{background:var(--g2);transform:translateY(-1px)}
+.dots{display:inline-flex;gap:4px;padding:4px 0}
+.dots i{width:7px;height:7px;border-radius:50%;background:var(--g4);animation:dot 1s infinite}
+.dots i:nth-child(2){animation-delay:.15s}.dots i:nth-child(3){animation-delay:.3s}
+@keyframes dot{0%,60%,100%{transform:translateY(0);opacity:.5}30%{transform:translateY(-5px);opacity:1}}
+@media(max-width:900px){.mascot{z-index:33}}
+@media(max-width:640px){.mascot{right:8px;bottom:8px}.mbot{width:72px;height:86px}.mbub{max-width:220px;font-size:13px;margin-bottom:52px}}
+@media print{.mascot{display:none!important}}
+</style>
+<div class="mascot" id="mascot">
+  <div class="mbub hide" id="mBub" role="status" aria-live="polite"><button class="mx" id="mClose" aria-label="Hide Binny's message">×</button><p id="mMsg"></p><div class="mchips" id="mChips"></div></div>
+  <button class="mbot" id="mBot" aria-label="Binny, the EcoBin helper">
+    <svg viewBox="0 0 120 140" aria-hidden="true">
+      <defs><linearGradient id="mbg" x1="0" x2="1"><stop offset="0" stop-color="#8dbb7d"/><stop offset="1" stop-color="#5f8a55"/></linearGradient></defs>
+      <ellipse class="mshadow" cx="60" cy="134" rx="30" ry="5" fill="#000" opacity=".13"/>
+      <g class="mbody">
+        <path d="M27 80Q12 88 15 104" stroke="#4d7445" stroke-width="7" fill="none" stroke-linecap="round"/><circle cx="15" cy="105" r="5" fill="#4d7445"/>
+        <g id="mArmR"><path d="M93 80Q108 72 106 56" stroke="#4d7445" stroke-width="7" fill="none" stroke-linecap="round"/><circle cx="106" cy="54" r="5.5" fill="#4d7445"/></g>
+        <rect x="38" y="122" width="14" height="10" rx="4" fill="#3d6346"/><rect x="68" y="122" width="14" height="10" rx="4" fill="#3d6346"/>
+        <path d="M24 48h72l-6 70a9 9 0 0 1-9 8H39a9 9 0 0 1-9-8z" fill="url(#mbg)"/>
+        <path d="M30 56l3 58" stroke="#fff" stroke-opacity=".25" stroke-width="4" stroke-linecap="round"/>
+        <rect x="44" y="96" width="32" height="22" rx="9" fill="#eef4e8"/>
+        <g fill="none" stroke="#5f8a55" stroke-width="2.4" stroke-linecap="round"><path id="mrc" d="M55 105a5.5 5.5 0 0 1 7.5-2"/><use href="#mrc" transform="rotate(120 60 107)"/><use href="#mrc" transform="rotate(240 60 107)"/></g>
+        <g class="meyes"><ellipse cx="46" cy="68" rx="10.5" ry="11.5" fill="#fff"/><ellipse cx="74" cy="68" rx="10.5" ry="11.5" fill="#fff"/>
+          <g id="mpL" transform="translate(46 69)"><circle r="5.4" fill="#1e2a22"/><circle cx="1.8" cy="-2" r="1.7" fill="#fff"/></g>
+          <g id="mpR" transform="translate(74 69)"><circle r="5.4" fill="#1e2a22"/><circle cx="1.8" cy="-2" r="1.7" fill="#fff"/></g></g>
+        <ellipse cx="35" cy="84" rx="5.5" ry="3.2" fill="#f4a6a0" opacity=".75"/><ellipse cx="85" cy="84" rx="5.5" ry="3.2" fill="#f4a6a0" opacity=".75"/>
+        <path id="mMouth" d="M52 84Q60 92 68 84" stroke="#1e2a22" stroke-width="2.8" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+        <path id="mSweat" d="M92 58q4 6 0 9q-4-3 0-9z" fill="#8ccbe8"/>
+        <g class="mlid"><rect x="18" y="38" width="84" height="12" rx="6" fill="#4d7445"/><path d="M48 38v-5q0-3 3-3h18q3 0 3 3v5" fill="none" stroke="#4d7445" stroke-width="4"/>
+          <g class="msprout"><path d="M60 30C60 22 61 16 60 10" stroke="#4d7445" stroke-width="2.4" fill="none" stroke-linecap="round"/><ellipse cx="54" cy="12" rx="6" ry="3.4" fill="#8fc27a" transform="rotate(-28 54 12)"/><ellipse cx="66" cy="9" rx="6" ry="3.4" fill="#a9d68f" transform="rotate(25 66 9)"/></g></g>
+      </g>
+    </svg>
+  </button>
+</div>
+
+<!-- ================= DRAWER, MENUS, TOASTS ================= -->
+<style>
+.dw{position:fixed;top:0;right:0;bottom:0;z-index:60;width:min(420px,100%);background:#fff;box-shadow:-20px 0 60px rgba(20,30,24,.18);transform:translateX(105%);transition:transform .5s cubic-bezier(.2,.85,.2,1);overflow-y:auto;padding:20px 22px 28px}
+.dw.on{transform:none}
+.dscrim{position:fixed;inset:0;z-index:55;background:rgba(20,30,24,.28);opacity:0;pointer-events:none;transition:opacity .35s}
+.dscrim.on{opacity:1;pointer-events:auto}
+.rp{position:fixed;top:50%;left:50%;transform:translate(-50%,-50%) scale(.97);z-index:65;width:min(520px,calc(100% - 32px));background:#fff;border-radius:14px;padding:24px;box-shadow:0 24px 64px rgba(20,30,24,.22);opacity:0;pointer-events:none;transition:opacity .22s,transform .22s}
+.rp.on{opacity:1;pointer-events:auto;transform:translate(-50%,-50%) scale(1)}
+.rp.on .rp-tile{animation:rise .5s cubic-bezier(.2,.8,.2,1) both}
+.rp.on .rp-tile:nth-child(2){animation-delay:.07s}.rp.on .rp-tile:nth-child(3){animation-delay:.14s}.rp.on .rp-tile:nth-child(4){animation-delay:.21s}.rp.on .rp-tile:nth-child(5){animation-delay:.28s}
+.rp-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:12px;margin-top:4px}
+.rp-tile{background:var(--g1);border-radius:10px;padding:14px 16px}
+.rp-tile small{display:block;font-size:12px;color:var(--mute);margin-bottom:6px}
+.rp-tile b{display:block;font-size:28px;font-weight:700;line-height:1;font-variant-numeric:tabular-nums;letter-spacing:-.02em}
+.rp-tile b span{font-size:13px;font-weight:500;color:var(--mute);margin-left:4px}
+@media print{body>*{display:none!important}.rp{display:block!important;position:static!important;transform:none!important;opacity:1!important;box-shadow:none!important;width:100%!important;padding:12px!important}.rp .x,.rp .row{display:none!important}}
+.dh{display:flex;align-items:flex-start;gap:12px;margin-bottom:12px}
+.dh h2{font-size:19px}.dh p{margin:2px 0 0;color:var(--mute);font-size:13px}
+.x{margin-left:auto;width:40px;height:40px;border-radius:10px;border:1px solid var(--line);background:#fff;cursor:pointer;display:grid;place-items:center;flex:none}
+.x svg{width:18px;height:18px}
+.hero{display:grid;grid-template-columns:150px 1fr;gap:12px;align-items:center;background:var(--g1);border-radius:12px;padding:12px}
+.vbin{width:150px;height:170px;overflow:visible}
+#vLid{transform-box:fill-box;transform-origin:96% 80%;transition:transform .9s cubic-bezier(.34,1.45,.5,1)}
+.vbin.open #vLid{transform:rotate(62deg)}
+#vLiq{transition:transform 1.4s cubic-bezier(.2,.8,.2,1)}
+.wv{animation:wv 2.6s linear infinite}
+@keyframes wv{to{transform:translateX(-40px)}}
+.big b{display:block;font-size:46px;line-height:1;font-weight:700;letter-spacing:-.03em;font-variant-numeric:tabular-nums}
+.big small{color:var(--mute);font-size:13px}
+.acts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:14px 0}
+.kv{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));border:1px solid var(--line);border-radius:10px;overflow:hidden;margin-bottom:14px}
+.kv div{padding:10px 12px;border-bottom:1px solid var(--line)}
+.kv div:nth-child(odd){border-right:1px solid var(--line)}
+.kv div:nth-last-child(-n+2){border-bottom:0}
+.kv small{display:block;color:var(--mute);font-size:12px}.kv b{font-weight:600;font-size:14px;overflow-wrap:anywhere}
+.menu{position:fixed;z-index:70;min-width:190px;background:#fff;border:1px solid var(--line2);border-radius:10px;box-shadow:0 14px 40px rgba(20,30,24,.16);padding:6px;opacity:0;transform:translateY(-6px) scale(.98);pointer-events:none;transition:opacity .18s,transform .18s;max-height:60vh;overflow-y:auto}
+.menu.on{opacity:1;transform:none;pointer-events:auto}
+.menu button{display:flex;align-items:center;gap:10px;width:100%;min-height:38px;border:0;background:none;padding:0 10px;border-radius:7px;cursor:pointer;font-size:13.5px;text-align:left}
+.menu button:hover{background:var(--g1)}
+.menu button.sel{font-weight:600;color:var(--g7)}
+.menu .lbl{font-size:11.5px;color:var(--dim);padding:6px 10px 2px}
+.menu .al{display:block;padding:8px 10px;border-radius:7px;font-size:13px;line-height:1.35}
+.menu .al small{color:var(--mute)}
+#toasts{position:fixed;right:18px;top:76px;z-index:80;display:grid;gap:8px;width:min(360px,calc(100% - 36px))}
+.toast{display:flex;gap:10px;align-items:center;background:#fff;border:1px solid var(--line);border-left:4px solid var(--c);border-radius:10px;padding:12px 14px;box-shadow:0 14px 36px rgba(20,30,24,.16);font-size:13.5px;animation:tin .45s cubic-bezier(.3,1.4,.5,1) both}
+.toast.out{animation:tout .3s ease-in forwards}
+@keyframes tin{from{opacity:0;transform:translateX(30px)}}
+@keyframes tout{to{opacity:0;transform:translateX(30px)}}
+</style>
+<div class="dscrim" id="dscrim"></div>
+<div class="dscrim" id="rpScrim"></div>
+<div class="rp" id="rpCard" aria-modal="true" role="dialog" aria-label="Daily report">
+  <div class="dh"><div><h2 id="rpTitle" data-i18n="daily_report">Daily Report</h2><p id="rpDate"></p></div><button class="x" id="rpClose" aria-label="Close"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div>
+  <div class="rp-grid" id="rpGrid"></div>
+  <div class="row" style="margin-top:20px;justify-content:flex-end"><button class="btn" id="rpPrint"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" width="17" height="17"><path d="M6 9V3h12v6"/><rect x="2" y="9" width="20" height="10" rx="2"/><path d="M6 19v-5h12v5"/><circle cx="18" cy="14" r="1" fill="currentColor" stroke="none"/></svg><span data-i18n="btn_print">Print</span></button></div>
+</div>
+<aside class="dw" id="dw" aria-hidden="true">
+  <div class="dh"><div><h2 id="dName">—</h2><p id="dSub">—</p></div><button class="x" id="dClose" aria-label="Close"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div>
+  <div class="hero">
+    <svg class="vbin" id="vBin" viewBox="0 -40 150 210" aria-label="Bin fill level">
+      <defs><clipPath id="vc"><path d="M34 46H116L109 156Q108 162 102 162H48Q42 162 41 156Z"/></clipPath></defs>
+      <ellipse cx="75" cy="168" rx="46" ry="5" fill="#d9dccf"/>
+      <path d="M34 46H116L109 156Q108 162 102 162H48Q42 162 41 156Z" fill="#fff" stroke="#c9cfc0" stroke-width="1.5"/>
+      <g clip-path="url(#vc)"><g id="vLiq" style="transform:translateY(166px)"><path class="wv" id="vW" fill="#7fa36f"/><rect x="0" y="4" width="150" height="160" id="vR" fill="#7fa36f"/></g></g>
+      <g stroke="#000" stroke-opacity=".06" stroke-width="2"><path d="M58 56 56 152M75 56v96M92 56l2 96"/></g>
+      <rect x="57" y="62" width="36" height="14" rx="7" fill="#2c4a34"/><circle cx="67" cy="69" r="4" fill="#a9c99a" id="e1"/><circle cx="83" cy="69" r="4" fill="#a9c99a" id="e2"/>
+      <g id="vLid"><path d="M66 32v-5q0-3 3-3h12q3 0 3 3v5" fill="none" stroke="#5f8a55" stroke-width="3"/><rect x="28" y="33" width="94" height="12" rx="5" fill="#5f8a55"/><circle cx="119" cy="41" r="2.6" fill="#2c4a34"/></g>
+    </svg>
+    <div class="big"><b id="dPct">0%</b><small>capacity used</small><div style="margin:8px 0" id="dChip"></div><small id="dLid">—</small></div>
+  </div>
+  <div class="acts"><button class="btn pri sm" data-cmd="open">Open lid</button><button class="btn sm" data-cmd="hold">Hold open</button><button class="btn sm" data-cmd="close">Close</button></div>
+  <div class="kv" id="dKv"></div>
+  <h3 style="font-size:14.5px;margin-bottom:6px">Fill history</h3>
+  <div class="fig" id="fDet" style="height:150px;margin-bottom:14px"><svg></svg><div class="tip"></div></div>
+  <div class="row" style="margin-top:0"><button class="btn red" id="dNotify" style="flex:1">Alert municipal team</button><a class="btn" id="dMap" href="#" target="_blank" rel="noopener" style="text-decoration:none;color:inherit">Open in Maps</a></div>
+</aside>
+<div class="menu" id="menu"></div>
+<div id="toasts" aria-live="polite"></div>
+
+<script>
+{
+/* ================= helpers ================= */
+const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)];
+const esc = v => String(v ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+const sleep = ms => new Promise(r => setTimeout(r, ms));
+const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const C = {ok:'#2f5d3d', med:'#c9952b', high:'#d9772f', full:'#c2473b', off:'#9aa096', g7:'#2f5d3d', g4:'#86a878', red:'#c2473b'};
+const DAYS = ['Sun','Mon','Tue','Wed','Thu','Fri','Sat'], MON = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+const hhmm = t => { const d = new Date(t); return String(d.getHours()).padStart(2,'0') + ':' + String(d.getMinutes()).padStart(2,'0'); };
+const dstr = t => { const d = new Date(t); return `${MON[d.getMonth()]} ${d.getDate()}`; };
+const ago = t => { if (!t) return 'never'; const s = Math.max(0, (Date.now() - t) / 1000); return s < 10 ? 'just now' : s < 60 ? Math.round(s) + ' s ago' : s < 3600 ? Math.round(s / 60) + ' min ago' : s < 86400 ? Math.round(s / 3600) + ' h ago' : Math.round(s / 86400) + ' d ago'; };
+const upt = s => { s = +s || 0; const d = Math.floor(s / 86400), h = Math.floor(s % 86400 / 3600), m = Math.floor(s % 3600 / 60); return d ? `${d}d ${h}h` : h ? `${h}h ${m}m` : `${m}m`; };
+const today = () => { const d = new Date(); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`; };
+const short = n => { const w = String(n).replace(/\b(Bin|Gate|Junction|Square|Colony|Complex|Plaza)\b/g, '').trim().split(/\s+/).slice(0, 2).join(' '); return w.length > 13 ? w.slice(0, 12) + '…' : w; };
+
+/* ================= config + state ================= */
+const DEF = {src:'demo', fb:'', secret:'', ip:'', key:'', event:'ecobin_pickup', city:'Pune Municipal Corporation', full:90, sound:true, lang:'en'};
+let cfg = {...DEF};
+try { cfg = {...DEF, ...JSON.parse(localStorage.getItem('ecobin.cfg') || '{}')}; } catch (e) {}
+const saveCfg = () => { try { localStorage.setItem('ecobin.cfg', JSON.stringify(cfg)); } catch (e) {} };
+let plans = [];
+try { plans = JSON.parse(localStorage.getItem('ecobin.plans') || '[]'); } catch (e) {}
+const savePlans = () => { try { localStorage.setItem('ecobin.plans', JSON.stringify(plans)); } catch (e) {} };
+
+const S = {bins:{}, hist:{}, alerts:[], week:[], view:'dash', sel:null, lineBin:'avg', mapFull:false, sortBins:'fill', filter:'all', q:'', seen:0, zoom:1, anim:{line:true, week:true, bins:true, det:true}, pinsDropped:false, lastSync:0, tblSort:'fill', tblDir:-1};
+
+function stat(b) {
+  if (!b.online) return {k:'off', l:'Offline'};
+  if (b.fill >= cfg.full) return {k:'full', l:'Full'};
+  if (b.fill >= 70) return {k:'high', l:'High'};
+  if (b.fill >= 40) return {k:'med', l:'Filling'};
+  return {k:'ok', l: b.fill < 10 ? 'Empty' : 'Normal'};
+}
+const chip = s => `<span class="chip" style="color:${C[s.k]};background:${C[s.k]}17"><i></i>${s.l}</span>`;
+
+/* ================= toasts + ripple ================= */
+function toast(msg, kind = 'ok') {
+  const t = document.createElement('div'); t.className = 'toast'; t.style.setProperty('--c', C[kind] || C.g7);
+  t.textContent = msg; $('#toasts').prepend(t);
+  while ($('#toasts').children.length > 3) $('#toasts').lastChild.remove();
+  setTimeout(() => { t.classList.add('out'); setTimeout(() => t.remove(), 320); }, 3000);
+}
+document.addEventListener('pointerdown', e => {
+  const b = e.target.closest('.btn.pri'); if (!b || reduce) return;
+  const r = b.getBoundingClientRect(), d = Math.max(r.width, r.height), s = document.createElement('span');
+  s.className = 'ripple'; s.style.cssText = `width:${d}px;height:${d}px;left:${e.clientX - r.left - d / 2}px;top:${e.clientY - r.top - d / 2}px`;
+  b.appendChild(s); setTimeout(() => s.remove(), 650);
+});
+function addAlert(type, b, ok, t = Date.now()) {
+  S.alerts.unshift({type, binId:b.id, name:b.name, zone:b.zone, fill:Math.round(b.fill), ifttt:ok, t});
+  S.alerts.length = Math.min(S.alerts.length, 200);
+}
+
+/* ================= SOURCE 1: demo city ================= */
+const SEED = [
+  ['ECB-CTY-W12-0001','MG Road Junction Bin','Ward 12',.50,.42,34,.25],['ECB-CTY-W12-0002','Central Bus Stand','Ward 12',.62,.52,78,.45],
+  ['ECB-CTY-W08-0003','City Hospital Gate','Ward 8',.30,.30,93,.3],['ECB-CTY-W08-0004','Vegetable Market','Ward 8',.37,.62,61,.6],
+  ['ECB-CTY-W03-0005','Railway Station East','Ward 3',.80,.28,87,.5],['ECB-CTY-W03-0006','Riverside Park','Ward 3',.70,.78,12,.15],
+  ['ECB-CTY-W15-0007','Government School Gate','Ward 15',.17,.74,45,.2],['ECB-CTY-W15-0008','Tech Park Gate 2','Ward 15',.88,.60,23,.2],
+  ['ECB-CTY-W05-0009','Lake View Colony','Ward 5',.12,.40,67,.18],['ECB-CTY-W05-0010','Old Town Square','Ward 5',.47,.84,96,.35],
+  ['ECB-CTY-W10-0011','Sports Complex','Ward 10',.92,.86,51,.1],['ECB-CTY-W10-0012','Civic Center Plaza','Ward 10',.58,.16,39,.22]];
+function demoInit() {
+  const now = Date.now();
+  SEED.forEach(([id, name, zone, x, y, f, rate], i) => {
+    const off = id.endsWith('0011');
+    S.bins[id] = {id, name, zone, lat:+(18.565 - y * .09).toFixed(6), lng:+(73.80 + x * .12).toFixed(6), fill:f, levelCm:+(40 - 34 * f / 100).toFixed(1),
+      lid:'CLOSED', lidMode:'AUTO', opens:40 + (i * 37) % 160, rssi:-48 - (i * 7) % 32, ip:'192.168.1.' + (41 + i), uid:(0x3C61050000 + i * 4099).toString(16).toUpperCase(),
+      fw:'2.1.0', uptime:86400 * (1 + i % 5) + i * 977, updatedAt:off ? now - 47 * 60e3 : now, online:!off, rate, alerted:f >= cfg.full, fullAt:now - (5 + i * 3) * 60e3, closeAt:0};
+    const h = []; let v = f;
+    for (let k = 0; k < 48; k++) { h.unshift({t:now - k * 1800e3, v:+v.toFixed(1)}); v -= rate * (4 + ((k * 13 + i * 7) % 10) / 2); if (v < 3) v = 84 + (k + i) % 12; }
+    S.hist[id] = h;
+    if (f >= cfg.full) addAlert('FULL', S.bins[id], true, now - (4 + i * 3) * 60e3);
+  });
+  addAlert('EMPTIED', S.bins['ECB-CTY-W03-0006'], true, now - 52 * 60e3);
+  addAlert('PICKUP', S.bins['ECB-CTY-W08-0004'], true, now - 75 * 60e3);
+  S.alerts.sort((a, b) => b.t - a.t);
+  const base = [[14, 12], [18, 15], [11, 13], [16, 14], [20, 17], [13, 15]];
+  S.week = [];
+  for (let k = 6; k >= 0; k--) { const d = new Date(); d.setHours(12, 0, 0, 0); d.setDate(d.getDate() - k); const b = base[k % 6]; S.week.push({t:d.getTime(), full:k ? b[0] : 0, pick:k ? b[1] : 0}); }
+}
+function demoTick() {
+  const now = Date.now();
+  for (const b of Object.values(S.bins)) {
+    if (!b.online) continue;
+    b.fill = clamp(b.fill + b.rate * (.2 + Math.random() * .8), 0, 100);
+    if (b.lid === 'OPEN') { if (b.lidMode !== 'HOLD' && now > b.closeAt) { b.lid = 'CLOSED'; b.lidMode = 'AUTO'; } }
+    else if (Math.random() < .03) { b.lid = 'OPEN'; b.lidMode = 'AUTO'; b.closeAt = now + 3000 + Math.random() * 2000; b.opens++; b.fill = clamp(b.fill + .5 + Math.random() * 1.4, 0, 100); }
+    if (b.fill >= cfg.full && !b.alerted) { b.alerted = true; b.fullAt = now; addAlert('FULL', b, true); toast(`${b.name} is full. Municipal team notified.`, 'full'); }
+    if (b.alerted && now - b.fullAt > 45000 && Math.random() < .04) { b.fill = 2 + Math.random() * 5; b.alerted = false; addAlert('EMPTIED', b, true); }
+    b.levelCm = +(40 - 34 * b.fill / 100).toFixed(1); b.rssi = clamp(b.rssi + Math.round(Math.random() * 4 - 2), -90, -40); b.uptime += 2; b.updatedAt = now;
+    const h = S.hist[b.id], last = h[h.length - 1];
+    if (now - last.t > 1800e3) h.push({t:now, v:+b.fill.toFixed(1)}); else { last.v = +b.fill.toFixed(1); last.t = now; }
+  }
+  S.lastSync = now; render();
+}
+function demoCmd(b, a) {
+  if (a === 'close') { b.lid = 'CLOSED'; b.lidMode = 'AUTO'; }
+  else { if (b.lid !== 'OPEN') b.opens++; b.lid = 'OPEN'; b.lidMode = a === 'hold' ? 'HOLD' : 'REMOTE'; b.closeAt = Date.now() + 6000; }
+}
+
+/* ================= SOURCE 2: Firebase cloud ================= */
+let es = null, timers = [], raw = {};
+const fbBase = () => { let u = cfg.fb.trim().replace(/\/+$/, ''); if (!/^https?:\/\//.test(u)) u = 'https://' + u; return u; };
+const fbUrl = (p, q = '') => { const a = cfg.secret ? 'auth=' + encodeURIComponent(cfg.secret) : ''; const qs = [q, a].filter(Boolean).join('&'); return fbBase() + p + '.json' + (qs ? '?' + qs : ''); };
+function normBin(id, b) {
+  const up = +b.updatedAt || 0;
+  return {id, name:b.name || id, zone:b.zone || '—', lat:+b.lat || 0, lng:+b.lng || 0, fill:clamp(+b.fill || 0, 0, 100), levelCm:+b.levelCm || 0,
+    lid:b.lid === 'OPEN' ? 'OPEN' : 'CLOSED', lidMode:b.lidMode || 'AUTO', opens:+b.opens || 0, rssi:+b.rssi || 0, ip:b.ip || '', uid:b.uid || '',
+    fw:b.fw || '', uptime:+b.uptime || 0, updatedAt:up, online:Date.now() - up < 60000};
+}
+function setPath(path, data, merge) {
+  const parts = path.split('/').filter(Boolean);
+  if (!parts.length) { raw = merge ? {...raw, ...(data || {})} : (data || {}); return; }
+  let o = raw;
+  for (let i = 0; i < parts.length - 1; i++) { if (!o[parts[i]] || typeof o[parts[i]] !== 'object') o[parts[i]] = {}; o = o[parts[i]]; }
+  const k = parts[parts.length - 1];
+  if (data === null) delete o[k]; else if (merge && typeof data === 'object') o[k] = {...(o[k] || {}), ...data}; else o[k] = data;
+}
+function ingest() {
+  const next = {};
+  for (const [id, b] of Object.entries(raw || {})) {
+    if (!b || typeof b !== 'object') continue;
+    const n = normBin(id, b), old = S.bins[id];
+    if (old && old.fill < cfg.full && n.fill >= cfg.full) toast(`${n.name} is full`, 'full');
+    const h = S.hist[id] || (S.hist[id] = []), last = h[h.length - 1];
+    if (!last || Date.now() - last.t > 60e3) h.push({t:Date.now(), v:n.fill}); else last.v = n.fill;
+    next[id] = n;
+  }
+  S.bins = next; S.lastSync = Date.now(); setConn('live', 'Cloud · ' + Object.keys(next).length + ' bins'); render();
+}
+function startFb() {
+  setConn('wait', 'Connecting to Firebase');
+  try {
+    es = new EventSource(fbUrl('/bins'));
+    es.addEventListener('put', e => { const m = JSON.parse(e.data); setPath(m.path, m.data, false); ingest(); });
+    es.addEventListener('patch', e => { const m = JSON.parse(e.data); setPath(m.path, m.data, true); ingest(); });
+    es.onerror = () => setConn('wait', 'Reconnecting to Firebase');
+  } catch (e) {
+    const poll = () => fetch(fbUrl('/bins')).then(r => r.json()).then(d => { raw = d || {}; ingest(); }).catch(() => setConn('err', 'Firebase unreachable'));
+    poll(); timers.push(setInterval(poll, 3000));
+  }
+  const pull = () => fetch(fbUrl('/alerts', 'orderBy=%22$key%22&limitToLast=300')).then(r => r.json()).then(d => {
+    S.alerts = Object.values(d || {}).map(a => ({type:a.type || 'FULL', binId:a.binId, name:a.name || a.binId, zone:a.zone || '', fill:+a.fill || 0, ifttt:!!a.ifttt, t:+a.ts || 0})).sort((a, b) => b.t - a.t);
+    buildWeekFromAlerts(); render();
+  }).catch(() => {});
+  pull(); timers.push(setInterval(pull, 20000));
+  const pullPlans = () => fetch(fbUrl('/schedule')).then(r => r.json()).then(d => { if (d) { plans = Object.entries(d).map(([k, p]) => ({...p, key:k})).sort((a, b) => (a.date + a.slot).localeCompare(b.date + b.slot)); render(); } }).catch(() => {});
+  pullPlans(); timers.push(setInterval(pullPlans, 30000));
+}
+function loadFbHistory(id) {
+  fetch(fbUrl('/history/' + id, 'orderBy=%22$key%22&limitToLast=144')).then(r => r.json()).then(d => {
+    const pts = Object.values(d || {}).map(p => ({t:+p.ts, v:+p.fill})).filter(p => p.t);
+    if (pts.length) { const live = S.hist[id] || []; S.hist[id] = [...pts, ...live.filter(p => p.t > pts[pts.length - 1].t)]; S.anim.det = true; S.anim.line = true; render(); }
+  }).catch(() => {});
+}
+function buildWeekFromAlerts() {
+  S.week = [];
+  for (let k = 6; k >= 0; k--) {
+    const d = new Date(); d.setHours(0, 0, 0, 0); d.setDate(d.getDate() - k); const a = d.getTime(), z = a + 864e5;
+    const day = S.alerts.filter(x => x.t >= a && x.t < z);
+    S.week.push({t:a + 432e5, full:day.filter(x => x.type === 'FULL').length, pick:day.filter(x => x.type === 'EMPTIED' || x.type === 'PICKUP').length});
+  }
+}
+
+/* ================= SOURCE 3: direct ESP32 ================= */
+const espBase = () => 'http://' + cfg.ip.trim().replace(/^https?:\/\//, '').replace(/\/+$/, '');
+function startLocal() {
+  let fails = 0; setConn('wait', 'Reaching ' + cfg.ip);
+  const poll = () => fetch(espBase() + '/api/status', {cache:'no-store'}).then(r => r.json()).then(d => {
+    fails = 0; d.updatedAt = Date.now();
+    const n = normBin(d.id || 'ESP32', d), old = S.bins[n.id];
+    if (old && old.fill < cfg.full && n.fill >= cfg.full) { addAlert('FULL', n, true); toast(`${n.name} is full`, 'full'); }
+    if (old && old.fill >= cfg.full && n.fill < 30) addAlert('EMPTIED', n, true);
+    S.bins = {[n.id]:n};
+    const h = S.hist[n.id] || (S.hist[n.id] = []), last = h[h.length - 1];
+    if (!last || Date.now() - last.t > 30e3) h.push({t:Date.now(), v:n.fill}); else last.v = n.fill;
+    if (h.length > 500) h.shift();
+    buildWeekFromAlerts(); S.lastSync = Date.now(); setConn('live', 'Direct · ' + cfg.ip); render();
+  }).catch(() => { if (++fails > 2) { setConn('err', 'Bin not reachable'); Object.values(S.bins).forEach(b => b.online = false); render(); } });
+  poll(); timers.push(setInterval(poll, 1500));
+}
+
+/* ================= source control ================= */
+const SRC = {demo:'Demo data', cloud:'Cloud (Firebase)', local:'Direct ESP32'};
+function startSrc() {
+  timers.forEach(clearInterval); timers = []; if (es) { es.close(); es = null; }
+  S.bins = {}; S.hist = {}; S.alerts = []; S.week = []; raw = {}; S.pinsDropped = false; Object.keys(S.anim).forEach(k => S.anim[k] = true);
+  $('#srcTxt').textContent = SRC[cfg.src];
+  if (cfg.src === 'demo') { demoInit(); S.lastSync = Date.now(); setConn('live', 'Demo data · 12 bins'); timers.push(setInterval(demoTick, 2000)); }
+  else if (cfg.src === 'cloud') { buildWeekFromAlerts(); if (!cfg.fb.trim()) setConn('err', 'Add Firebase URL in Settings'); else startFb(); }
+  else { buildWeekFromAlerts(); if (!cfg.ip.trim()) setConn('err', 'Add bin IP in Settings'); else startLocal(); }
+  timers.push(setInterval(() => { if (cfg.src === 'cloud') Object.values(S.bins).forEach(b => b.online = Date.now() - b.updatedAt < 60000); render(); }, 5000));
+  S.seen = S.alerts.length;
+  render();
+}
+function setConn(state, txt) {
+  $('#conn').className = 'conn' + (state === 'err' ? ' err' : state === 'wait' ? ' wait' : '');
+  $('#connA').textContent = state === 'live' ? 'Live' : state === 'err' ? 'Not connected' : 'Connecting';
+  $('#connB').textContent = txt; $('#srcInfo').textContent = 'Status: ' + txt;
+}
+
+/* ================= actions ================= */
+async function sendCmd(id, action, btn) {
+  const b = S.bins[id]; if (!b) return;
+  btn && btn.classList.add('busy');
+  try {
+    if (cfg.src === 'demo') { await sleep(300); demoCmd(b, action); }
+    else if (cfg.src === 'cloud') { const r = await fetch(fbUrl('/commands/' + id), {method:'PUT', body:JSON.stringify({action, by:'dashboard', ts:{'.sv':'timestamp'}})}); if (!r.ok) throw 0; }
+    else { const r = await fetch(espBase() + '/api/lid?action=' + action); if (!r.ok) throw 0; }
+    if (cfg.src !== 'demo') { b.lid = action === 'close' ? 'CLOSED' : 'OPEN'; b.lidMode = action === 'hold' ? 'HOLD' : action === 'open' ? 'REMOTE' : 'AUTO'; }
+    toast(action === 'close' ? `Closing lid: ${b.name}` : action === 'hold' ? `Lid held open: ${b.name}` : `Opening lid: ${b.name}`);
+  } catch (e) { toast('Command failed. Check the connection.', 'full'); }
+  btn && btn.classList.remove('busy'); render();
+}
+async function ifttt(v1, v2, v3) {
+  if (!cfg.key) return cfg.src === 'demo' ? (await sleep(700), true) : false;
+  try { await fetch(`https://maker.ifttt.com/trigger/${encodeURIComponent(cfg.event || 'ecobin_pickup')}/with/key/${encodeURIComponent(cfg.key)}?` + new URLSearchParams({value1:v1, value2:v2, value3:v3}), {mode:'no-cors'}); return true; } catch (e) { return false; }
+}
+function logAlert(type, b, ok) {
+  addAlert(type, b, ok); buildWeekIfLive();
+  if (cfg.src === 'cloud') fetch(fbUrl('/alerts'), {method:'POST', body:JSON.stringify({binId:b.id, name:b.name, zone:b.zone, type, fill:Math.round(b.fill), ifttt:ok, ts:{'.sv':'timestamp'}})}).catch(() => {});
+}
+const buildWeekIfLive = () => { if (cfg.src !== 'demo') buildWeekFromAlerts(); };
+async function alertMunicipal(b, btn) {
+  if (!cfg.key && cfg.src !== 'demo') { toast('Add your IFTTT key in Settings first', 'med'); go('settings'); return; }
+  btn && btn.classList.add('busy');
+  const ok = await ifttt(`${b.id} | ${b.name} | ${b.zone}`, Math.round(b.fill) + '% full, pickup requested', `https://maps.google.com/?q=${b.lat},${b.lng}`);
+  logAlert('PICKUP', b, ok);
+  toast(ok ? 'Municipal Corporation notified' : 'Could not reach IFTTT', ok ? 'ok' : 'full');
+  btn && btn.classList.remove('busy'); render();
+}
+$$('[data-form]').forEach(f => f.addEventListener('submit', async e => {
+  e.preventDefault();
+  const fd = new FormData(f), b = S.bins[fd.get('bin')], btn = f.querySelector('.go');
+  if (!b) { toast('Choose a bin first', 'med'); return; }
+  btn.classList.add('busy'); btn.textContent = 'Scheduling…';
+  const p = {binId:b.id, name:b.name, zone:b.zone, crew:fd.get('crew'), date:fd.get('date'), slot:fd.get('slot'), done:false, made:Date.now()};
+  const ok = await ifttt(`${b.id} | ${b.name} | ${b.zone}`, `Pickup ${p.date} ${p.slot} by ${p.crew}`, `https://maps.google.com/?q=${b.lat},${b.lng}`);
+  if (cfg.src === 'cloud') { try { const r = await fetch(fbUrl('/schedule'), {method:'POST', body:JSON.stringify(p)}); const j = await r.json(); p.key = j.name; } catch (e2) {} }
+  plans.push(p); plans.sort((a, c) => (a.date + a.slot).localeCompare(c.date + c.slot)); savePlans();
+  logAlert('PICKUP', b, ok);
+  btn.classList.remove('busy'); btn.textContent = 'Scheduled ✓';
+  setTimeout(() => btn.textContent = 'Schedule Pickup', 2000);
+  toast(`Pickup booked for ${b.name}, ${dstr(new Date(p.date + 'T00:00').getTime())} ${p.slot}`);
+  mascotCelebrate(btn);
+  render();
+}));
+
+/* ================= navigation ================= */
+/* ================= i18n ================= */
+const LANG = {
+  en: {
+    nav_dash:'Dashboard', nav_bins:'Bins', nav_alerts:'Alerts', nav_collect:'Collection',
+    nav_settings:'Settings', nav_about:'About',
+    daily_report:'Daily report',
+    card_fill_overview:'Fill Level Overview', card_bin_status:'Bin Status',
+    card_weekly_trends:'Weekly Trends', card_fill_by_bin:'Fill Level by Bin',
+    card_schedule:'Schedule Collection',
+    legend_full_alerts:'Full alerts', legend_pickups:'Pickups',
+    legend_fill_now:'Fill now', legend_24h_avg:'24 h average', legend_alert_level:'Alert level',
+    form_bin:'Bin', form_crew:'Pickup crew', form_date:'Pickup date', form_slot:'Time slot',
+    btn_schedule_pickup:'Schedule Pickup', btn_download_csv:'Download CSV', btn_print:'Print',
+    filter_all:'All', filter_full:'Full', filter_high:'High', filter_offline:'Offline',
+    search_placeholder:'Search name, ID or ward',
+    th_bin:'Bin', th_ward:'Ward', th_fill:'Fill level', th_status:'Status', th_lid:'Lid',
+    th_updated:'Updated', th_time:'Time', th_type:'Type', th_fill_short:'Fill',
+    th_municipal_notice:'Municipal notice', th_date:'Date', th_crew:'Crew', th_slot:'Slot',
+    alerts_subtitle:'Sent to the Municipal Corporation through IFTTT',
+    col_schedule_pickup:'Schedule pickup', col_scheduled:'Scheduled pickups',
+    col_mark_done:'Mark a pickup done when the crew has emptied the bin',
+    set_data_source:'Data source', set_ifttt_heading:'Municipal alerts (IFTTT)',
+    set_display_heading:'Display', set_city_label:'City or corporation name',
+    set_alert_level:'Alert level:', set_alert_hint:'Keep this equal to FULL_ALERT_PCT in the ESP32 code.',
+    set_sound:'Sound alerts', set_language:'Language',
+    set_fb_url:'Firebase Realtime Database URL', set_fb_secret:'Database secret (blank in test mode)',
+    set_esp_ip:'ESP32 IP address (same Wi-Fi)', set_esp_hint:'The bin prints its IP on the Serial Monitor at boot. Open this file from your computer, not from an https website, or the browser blocks the http:// call.',
+    set_ifttt_key:'IFTTT Webhooks key', set_ifttt_event:'Pickup event name (sent from this page)',
+    set_ifttt_hint:'The bin itself sends ecobin_full at the alert level. This page sends the pickup event when you schedule a collection or press Alert municipal team.',
+    btn_save_connect:'Save and connect', btn_save:'Save', btn_test_alert:'Send test alert',
+    src_demo:'Demo data', src_cloud:'Cloud (Firebase)', src_local:'Direct ESP32',
+    src_demo_hint:'12 simulated bins so you can try every screen. Switch to Cloud when your ESP32 bins report to Firebase.'
+  },
+  hi: {
+    nav_dash:'डैशबोर्ड', nav_bins:'डिब्बे', nav_alerts:'अलर्ट', nav_collect:'संग्रह',
+    nav_settings:'सेटिंग्स', nav_about:'परिचय',
+    daily_report:'दैनिक रिपोर्ट',
+    card_fill_overview:'भराव स्तर सारांश', card_bin_status:'डिब्बे की स्थिति',
+    card_weekly_trends:'साप्ताहिक रुझान', card_fill_by_bin:'डिब्बेवार भराव स्तर',
+    card_schedule:'संग्रह शेड्यूल करें',
+    legend_full_alerts:'पूर्ण अलर्ट', legend_pickups:'पिकअप',
+    legend_fill_now:'अभी भराव', legend_24h_avg:'२४ घंटे औसत', legend_alert_level:'अलर्ट स्तर',
+    form_bin:'डिब्बा', form_crew:'पिकअप दल', form_date:'पिकअप तारीख', form_slot:'समय स्लॉट',
+    btn_schedule_pickup:'पिकअप शेड्यूल करें', btn_download_csv:'CSV डाउनलोड करें', btn_print:'प्रिंट करें',
+    filter_all:'सभी', filter_full:'पूर्ण', filter_high:'अधिक', filter_offline:'ऑफलाइन',
+    search_placeholder:'नाम, ID या वार्ड खोजें',
+    th_bin:'डिब्बा', th_ward:'वार्ड', th_fill:'भराव स्तर', th_status:'स्थिति', th_lid:'ढक्कन',
+    th_updated:'अपडेट', th_time:'समय', th_type:'प्रकार', th_fill_short:'भराव',
+    th_municipal_notice:'नगर पालिका सूचना', th_date:'तारीख', th_crew:'दल', th_slot:'स्लॉट',
+    alerts_subtitle:'IFTTT के माध्यम से नगर पालिका को भेजा गया',
+    col_schedule_pickup:'पिकअप शेड्यूल करें', col_scheduled:'निर्धारित पिकअप',
+    col_mark_done:'जब दल ने डिब्बा खाली कर दिया हो तो पूर्ण चिह्नित करें',
+    set_data_source:'डेटा स्रोत', set_ifttt_heading:'नगरपालिका अलर्ट (IFTTT)',
+    set_display_heading:'प्रदर्शन', set_city_label:'शहर या निगम का नाम',
+    set_alert_level:'अलर्ट स्तर:', set_alert_hint:'इसे ESP32 कोड में FULL_ALERT_PCT के बराबर रखें।',
+    set_sound:'ध्वनि अलर्ट', set_language:'भाषा',
+    set_fb_url:'Firebase रियलटाइम डेटाबेस URL', set_fb_secret:'डेटाबेस सीक्रेट (परीक्षण मोड में खाली)',
+    set_esp_ip:'ESP32 IP पता (समान Wi-Fi)', set_esp_hint:'डिब्बा बूट पर Serial Monitor में अपना IP प्रिंट करता है। इस फ़ाइल को अपने कंप्यूटर से खोलें, https वेबसाइट से नहीं।',
+    set_ifttt_key:'IFTTT Webhooks कुंजी', set_ifttt_event:'पिकअप इवेंट नाम (इस पृष्ठ से भेजा गया)',
+    set_ifttt_hint:'डिब्बा स्वयं अलर्ट स्तर पर ecobin_full भेजता है। यह पृष्ठ संग्रह शेड्यूल करने पर पिकअप इवेंट भेजता है।',
+    btn_save_connect:'सहेजें और कनेक्ट करें', btn_save:'सहेजें', btn_test_alert:'परीक्षण अलर्ट भेजें',
+    src_demo:'डेमो डेटा', src_cloud:'क्लाउड (Firebase)', src_local:'सीधे ESP32',
+    src_demo_hint:'12 नकली डिब्बे ताकि आप हर स्क्रीन आज़मा सकें। जब आपके ESP32 डिब्बे Firebase पर रिपोर्ट करें तो क्लाउड पर जाएं।'
+  }
+};
+function applyLang() {
+  const t = LANG[cfg.lang] || LANG.en;
+  $$('[data-i18n]').forEach(el => { el.textContent = t[el.dataset.i18n] || el.textContent; });
+  $$('[data-i18n-ph]').forEach(el => { el.placeholder = t[el.dataset.i18nPh] || el.placeholder; });
+  $('#langEn').classList.toggle('on', cfg.lang === 'en');
+  $('#langHi').classList.toggle('on', cfg.lang === 'hi');
+}
+const VN = {dash: () => (LANG[cfg.lang]||LANG.en).nav_dash, bins: () => (LANG[cfg.lang]||LANG.en).nav_bins, alerts: () => (LANG[cfg.lang]||LANG.en).nav_alerts, collect: () => (LANG[cfg.lang]||LANG.en).nav_collect, settings: () => (LANG[cfg.lang]||LANG.en).nav_settings, about: () => (LANG[cfg.lang]||LANG.en).nav_about};
+function go(v, scrollTo) {
+  S.view = v; closeMenu();
+  $$('.view').forEach(x => x.classList.toggle('on', x.id === 'v-' + v));
+  $$('#tnav button').forEach(x => x.classList.toggle('on', x.dataset.view === v));
+  $$('.side .sn[data-view]').forEach(x => x.classList.toggle('on', x.dataset.view === v));
+  $('#crumbTxt').textContent = VN[v] ? VN[v]() : v;
+  $('#side').classList.remove('open'); $('#scrim').classList.remove('on');
+  if (v === 'dash') Object.keys(S.anim).forEach(k => { if (k !== 'det') S.anim[k] = true; });
+  if (v === 'settings') fillSettings();
+  if (v === 'alerts') S.seen = S.alerts.length;
+  if (v === 'bins') S.rowAnim = true;
+  window.scrollTo({top:0});
+  render();
+  if (scrollTo) setTimeout(() => $('#' + scrollTo).scrollIntoView({behavior:'smooth', block:'start'}), 80);
+}
+document.addEventListener('click', e => {
+  const v = e.target.closest('[data-view]'); if (v) { go(v.dataset.view, v.dataset.scroll); return; }
+  const tg = e.target.closest('[data-tog]'); if (tg) { tg.classList.toggle('open'); $('#' + tg.dataset.tog).classList.toggle('open'); return; }
+  const o = e.target.closest('[data-open]'); if (o && !e.target.closest('[data-cmdrow]')) { openBin(o.dataset.open); return; }
+  if (!e.target.closest('#menu') && !e.target.closest('[data-menu]') && !e.target.closest('#bell') && !e.target.closest('#meBtn') && !e.target.closest('#srcBtn')) closeMenu();
+});
+$('#menuBtn').addEventListener('click', () => { if (innerWidth <= 900) { $('#side').classList.toggle('open'); $('#scrim').classList.toggle('on'); } else go('dash'); });
+$('#scrim').addEventListener('click', () => { $('#side').classList.remove('open'); $('#scrim').classList.remove('on'); });
+$('#srchBtn').addEventListener('click', () => { const s = $('#srch'); s.classList.toggle('on'); if (s.classList.contains('on')) s.focus(); });
+$('#srch').addEventListener('input', e => { S.q = e.target.value; $('#q').value = S.q; if (S.view !== 'bins') go('bins'); else render(); });
+$('#q').addEventListener('input', e => { S.q = e.target.value; render(); });
+$('#fseg').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; S.filter = b.dataset.f; $$('#fseg button').forEach(x => x.classList.toggle('on', x === b)); S.rowAnim = true; render(); });
+document.addEventListener('keydown', e => { if (e.key === 'Escape') { closeBin(); closeMenu(); } });
+
+/* ================= popover menus ================= */
+function openMenu(anchor, html, onPick) {
+  const m = $('#menu'); m.innerHTML = html; m.classList.add('on');
+  const r = anchor.getBoundingClientRect(), w = m.offsetWidth;
+  m.style.top = (r.bottom + 6) + 'px'; m.style.left = clamp(r.right - w, 8, innerWidth - w - 8) + 'px';
+  m.onclick = e => { const b = e.target.closest('button[data-v]'); if (b) { onPick(b.dataset.v); closeMenu(); } };
+}
+function closeMenu() { $('#menu').classList.remove('on'); }
+const mi = (v, l, sel) => `<button data-v="${esc(v)}" class="${sel ? 'sel' : ''}">${esc(l)}</button>`;
+document.addEventListener('click', e => {
+  const k = e.target.closest('[data-menu]'); if (!k) return;
+  const bins = Object.values(S.bins);
+  if (k.dataset.menu === 'line') openMenu(k, '<div class="lbl">Show history of</div>' + mi('avg', 'All bins (average)', S.lineBin === 'avg') + bins.map(b => mi(b.id, b.name, S.lineBin === b.id)).join(''), v => { S.lineBin = v; S.anim.line = true; render(); });
+  if (k.dataset.menu === 'map') openMenu(k, mi('all', 'Show all bins', !S.mapFull) + mi('full', 'Show full and high bins only', S.mapFull) + mi('reset', 'Reset zoom'), v => { if (v === 'reset') setZoom(1); else { S.mapFull = v === 'full'; render(); } });
+  if (k.dataset.menu === 'week') openMenu(k, mi('alerts', 'Open alert history') + mi('collect', 'Schedule a pickup'), v => go(v));
+  if (k.dataset.menu === 'bins') openMenu(k, mi('fill', 'Sort by fill level', S.sortBins === 'fill') + mi('name', 'Sort by name', S.sortBins === 'name') + mi('id', 'Sort by bin ID', S.sortBins === 'id'), v => { S.sortBins = v; S.anim.bins = true; render(); });
+});
+$('#srcBtn').addEventListener('click', e => openMenu(e.currentTarget, '<div class="lbl">Data source</div>' + Object.entries(SRC).map(([k, l]) => mi(k, l, cfg.src === k)).join(''), v => {
+  if (v !== 'demo' && ((v === 'cloud' && !cfg.fb) || (v === 'local' && !cfg.ip))) { go('settings'); setSeg(v); toast('Enter the connection details, then Save and connect', 'med'); return; }
+  cfg.src = v; saveCfg(); startSrc(); toast('Switched to ' + SRC[v]);
+}));
+$('#bell').addEventListener('click', e => { S.seen = S.alerts.length; render();
+  const html = '<div class="lbl">Latest alerts</div>' + (S.alerts.slice(0, 6).map(a => `<button data-v="${esc(a.binId)}"><span class="al" style="padding:4px 0"><b>${esc(alabel(a.type))}</b> · ${esc(a.name)}<br><small>${esc(a.zone)} · ${a.fill}% · ${ago(a.t)}</small></span></button>`).join('') || '<div class="al">No alerts yet</div>') + mi('__all', 'See all alerts');
+  openMenu(e.currentTarget, html, v => v === '__all' ? go('alerts') : openBin(v)); });
+$('#meBtn').addEventListener('click', e => openMenu(e.currentTarget, `<div class="lbl">${esc(cfg.city)}</div>` + mi('settings', 'Settings') + mi('collect', 'Collection schedule'), v => go(v)));
+
+/* ================= charts ================= */
+function tipAt(fig, x, y, html) { const t = fig.querySelector('.tip'); t.innerHTML = html; t.style.left = x + 'px'; t.style.top = y + 'px'; t.style.opacity = 1; }
+function tipOff(fig) { fig.querySelector('.tip').style.opacity = 0; }
+function valueAt(h, t) { let v = h.length ? h[0].v : 0; for (const p of h) { if (p.t <= t) v = p.v; else break; } return v; }
+function lineData() {
+  const now = Date.now(), pts = [];
+  const bins = Object.values(S.bins).filter(b => b.online);
+  for (let k = 24; k >= 0; k--) {
+    const t = now - k * 3600e3;
+    if (S.lineBin !== 'avg') { const h = S.hist[S.lineBin] || []; if (h.length) pts.push({t, v:valueAt(h, t)}); }
+    else if (bins.length) pts.push({t, v:bins.reduce((s, b) => s + valueAt(S.hist[b.id] || [{t:0, v:b.fill}], t), 0) / bins.length});
+  }
+  return pts;
+}
+function drawLine(fig, pts, opts = {}) {
+  const svg = fig.querySelector('svg'), W = fig.clientWidth, H = fig.clientHeight; if (!W) return;
+  const L = 30, R = 10, T = 14, B = 26;
+  if (pts.length < 2) { svg.innerHTML = `<text x="${W / 2}" y="${H / 2}" text-anchor="middle" fill="#9aa096" font-size="13">Waiting for data…</text>`; return; }
+  const t0 = pts[0].t, t1 = pts[pts.length - 1].t, X = t => L + (t - t0) / Math.max(1, t1 - t0) * (W - L - R), Y = v => T + (1 - v / 100) * (H - T - B);
+  const line = pts.map((p, i) => (i ? 'L' : 'M') + X(p.t).toFixed(1) + ' ' + Y(p.v).toFixed(1)).join('');
+  const anim = opts.anim && !reduce, id = fig.id;
+  const ticks = []; const n = W < 420 ? 4 : 6; for (let i = 0; i <= n; i++) ticks.push(t0 + (t1 - t0) * i / n);
+  svg.innerHTML = `<defs><linearGradient id="${id}g" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#86a878" stop-opacity=".45"/><stop offset="1" stop-color="#86a878" stop-opacity="0"/></linearGradient></defs>
+  ${[0, 25, 50, 75, 100].map(v => `<line x1="${L}" x2="${W - R}" y1="${Y(v)}" y2="${Y(v)}" stroke="#eceae3"/><text x="${L - 8}" y="${Y(v) + 4}" text-anchor="end" fill="#6b7268" font-size="11.5">${v}</text>`).join('')}
+  ${opts.th ? `<line x1="${L}" x2="${W - R}" y1="${Y(cfg.full)}" y2="${Y(cfg.full)}" stroke="${C.red}" stroke-dasharray="4 4" stroke-opacity=".7"/>` : ''}
+  <path d="${line}L${X(t1)} ${H - B}L${L} ${H - B}Z" fill="url(#${id}g)" style="${anim ? 'animation:rise 1.1s both' : ''}"/>
+  <path class="${anim ? 'ln' : ''}" d="${line}" fill="none" stroke="#2c4a34" stroke-width="2" stroke-linejoin="round" style="--l:${Math.ceil(W * 2.5)}"/>
+  ${ticks.map((t, i) => `<text x="${X(t)}" y="${H - 6}" text-anchor="${i === 0 ? 'start' : i === n ? 'end' : 'middle'}" fill="#6b7268" font-size="11.5">${i === n ? 'Now' : String(new Date(t + 18e5).getHours()).padStart(2, '0') + ':00'}</text>`).join('')}
+  <line class="cx" y1="${T}" y2="${H - B}" stroke="#2c4a34" stroke-dasharray="3 3" stroke-opacity=".5" style="display:none"/><circle class="cd" r="4.5" fill="#2c4a34" stroke="#fff" stroke-width="2" style="display:none"/>`;
+  svg.onpointermove = e => { const r = svg.getBoundingClientRect(), x = e.clientX - r.left; let b = pts[0]; for (const p of pts) if (Math.abs(X(p.t) - x) < Math.abs(X(b.t) - x)) b = p;
+    const cx = svg.querySelector('.cx'), cd = svg.querySelector('.cd'); cx.style.display = cd.style.display = ''; cx.setAttribute('x1', X(b.t)); cx.setAttribute('x2', X(b.t)); cd.setAttribute('cx', X(b.t)); cd.setAttribute('cy', Y(b.v));
+    tipAt(fig, X(b.t), Y(b.v) - 10, `${dstr(b.t)}, ${hhmm(b.t)}<br>Fill: ${Math.round(b.v)}%`); };
+  svg.onpointerleave = () => { tipOff(fig); svg.querySelectorAll('.cx,.cd').forEach(x => x.style.display = 'none'); };
+}
+function drawBars(fig, groups, labels, opts) {
+  const svg = fig.querySelector('svg'), W = fig.clientWidth, H = fig.clientHeight; if (!W) return;
+  const L = 34, R = 8, T = 10, B = 26, max = opts.max || Math.max(10, ...groups.flat()) * 1.15;
+  const step = opts.max ? 25 : Math.ceil(max / 4 / 5) * 5, top = opts.max || step * 4;
+  const Y = v => T + (1 - v / top) * (H - T - B), gw = (W - L - R) / groups.length, bw = Math.min(26, gw * .3), anim = opts.anim && !reduce;
+  let s = '';
+  for (let v = 0; v <= top + .1; v += step) s += `<line x1="${L}" x2="${W - R}" y1="${Y(v)}" y2="${Y(v)}" stroke="#eceae3"/><text x="${L - 8}" y="${Y(v) + 4}" text-anchor="end" fill="#6b7268" font-size="11.5">${v}</text>`;
+  if (opts.th) s += `<line x1="${L}" x2="${W - R}" y1="${Y(cfg.full)}" y2="${Y(cfg.full)}" stroke="${C.red}" stroke-dasharray="4 4"/>`;
+  groups.forEach((g, i) => {
+    const cx = L + gw * i + gw / 2;
+    g.forEach((v, j) => { const x = cx + (j - g.length / 2) * (bw + 4) + 2, y = Y(v), h = Math.max(0, H - B - y);
+      s += `<rect class="${anim ? 'bar' : ''}" x="${x.toFixed(1)}" y="${y.toFixed(1)}" width="${bw.toFixed(1)}" height="${h.toFixed(1)}" rx="2" fill="${(opts.colors && opts.colors[i] && j === 0) ? opts.colors[i] : j ? C.g4 : C.g7}" style="animation-delay:${i * 50}ms"/>`; });
+    s += `<rect x="${L + gw * i}" y="${T}" width="${gw}" height="${H - B - T}" fill="transparent" data-i="${i}" ${opts.ids ? `data-open="${esc(opts.ids[i])}" style="cursor:pointer"` : ''}/>`;
+    s += `<text x="${cx}" y="${H - 7}" text-anchor="middle" fill="#3b4a3f" font-size="11.5">${esc(labels[i])}</text>`;
+  });
+  svg.innerHTML = s;
+  svg.onpointermove = e => { const r = e.target.closest('rect[data-i]'); if (!r) { tipOff(fig); return; } const i = +r.dataset.i, g = groups[i];
+    tipAt(fig, L + gw * i + gw / 2, Y(Math.max(...g)) - 8, opts.tip(i)); };
+  svg.onpointerleave = () => tipOff(fig);
+}
+
+/* ================= map ================= */
+let mapDone = false;
+function drawMapBase() {
+  if (mapDone) return; mapDone = true;
+  let g = '<rect x="-200" y="-200" width="800" height="630" fill="#fbfaf7"/>';
+  for (let x = -4; x < 14; x++) for (let y = -4; y < 10; y++) {
+    const bx = x * 34 + ((y % 2) * 6), by = y * 28, park = (x * 5 + y * 3 + 40) % 13 === 0;
+    g += `<rect x="${bx}" y="${by}" width="${28 - (x + y + 20) % 3 * 3}" height="${22 - (x * y + 40) % 2 * 4}" rx="2" fill="${park ? '#d9e4cf' : '#ebe9e1'}"/>`;
+  }
+  g += '<path d="M-60 168C40 140 110 206 196 176S330 106 460 132" fill="none" stroke="#c9d9dc" stroke-width="20"/>';
+  g += '<path d="M-40 98H460M196 -40V280M-40 10 440 250" fill="none" stroke="#f2e2b3" stroke-width="5"/><path d="M-40 98H460M196 -40V280M-40 10 440 250" fill="none" stroke="#fff" stroke-width="2.5"/>';
+  g += '<circle cx="200" cy="115" r="80" fill="none" stroke="#fff" stroke-width="4"/>';
+  g += '<text x="300" y="150" fill="#8aa4aa" font-size="8" font-style="italic" transform="rotate(-12 300 150)">River</text><text x="40" y="60" fill="#8b9288" font-size="7.5" letter-spacing="1">OLD TOWN</text><text x="300" y="46" fill="#8b9288" font-size="7.5" letter-spacing="1">STATION AREA</text>';
+  $('#mapBase').innerHTML = g;
+}
+function proj(bins) {
+  const ok = bins.filter(b => b.lat || b.lng); if (ok.length < 2) return () => [200, 125];
+  const a = Math.min(...ok.map(b => b.lat)), z = Math.max(...ok.map(b => b.lat)), c = Math.min(...ok.map(b => b.lng)), d = Math.max(...ok.map(b => b.lng));
+  return b => [70 + (b.lng - c) / Math.max(d - c, 1e-4) * 260, 44 + (z - b.lat) / Math.max(z - a, 1e-4) * 150];
+}
+function setZoom(z) { S.zoom = clamp(z, 1, 3); const w = 400 / S.zoom, h = 230 / S.zoom; $('#mapSvg').setAttribute('viewBox', `${200 - w / 2} ${115 - h / 2} ${w} ${h}`); render(); }
+$('#zIn').onclick = () => setZoom(S.zoom * 1.5); $('#zOut').onclick = () => setZoom(S.zoom / 1.5);
+function drawMap(bins) {
+  drawMapBase();
+  const P = proj(bins), k = 1 / Math.sqrt(S.zoom), now = performance.now() / 1000, drop = !S.pinsDropped && !reduce; S.pinsDropped = true;
+  const list = bins.filter(b => !S.mapFull || ['full', 'high'].includes(stat(b).k));
+  const sig = list.map(b => b.id + stat(b).k).join() + S.zoom + innerWidth;
+  if ($('#mapPins').dataset.sig === sig) { list.forEach(b => { const el = $(`#mapPins [data-open="${CSS.escape(b.id)}"]`); if (el) el.dataset.n = `${b.name} · ${Math.round(b.fill)}%`; }); }
+  else $('#mapPins').dataset.sig = sig, $('#mapPins').innerHTML = list.map((b, i) => { const s = stat(b), [x, y] = P(b), c = s.k === 'ok' ? '#2f5d3d' : C[s.k];
+    return `<g transform="translate(${x} ${y}) scale(${k})"><g class="pin${drop ? ' drop' : ''}" data-open="${esc(b.id)}" data-n="${esc(b.name)} · ${Math.round(b.fill)}%" style="animation-delay:${i * 70}ms">
+      ${s.k === 'full' ? `<ellipse class="pr" cx="0" cy="0" rx="6" ry="3" fill="${c}" style="animation-delay:-${(now % 2.2).toFixed(2)}s"/>` : ''}
+      <ellipse cx="0" cy="0" rx="4" ry="1.6" fill="#000" opacity=".18"/>
+      <g class="body"><path d="M0 0c-4-6-8-9.5-8-14a8 8 0 1 1 16 0c0 4.5-4 8-8 14z" fill="${c}" stroke="#fff" stroke-width="1"/><circle cx="0" cy="-14" r="3" fill="#fff"/></g></g></g>`; }).join('');
+  const on = bins.filter(b => b.online), avg = on.length ? on.reduce((s, b) => s + b.fill, 0) / on.length : 0, full = on.filter(b => b.fill >= cfg.full).length;
+  $('#mapBar').style.width = avg + '%'; $('#mapBar').style.background = avg > 70 ? C.high : C.g7;
+  $('#mapTxt').textContent = bins.length ? `Avg fill ${Math.round(avg)}% · ${full} full · ${on.length}/${bins.length} online` : 'Real-time bin fill levels';
+}
+$('#mapPins').addEventListener('pointermove', e => { const p = e.target.closest('.pin'), t = $('#mtip'); if (!p) { t.style.opacity = 0; return; }
+  const r = $('#map').getBoundingClientRect(), pr = p.getBoundingClientRect(); t.textContent = p.dataset.n; t.style.left = (pr.left + pr.width / 2 - r.left) + 'px'; t.style.top = (pr.top - r.top) + 'px'; t.style.opacity = 1; });
+$('#mapPins').addEventListener('pointerleave', () => $('#mtip').style.opacity = 0);
+
+/* ================= render ================= */
+let raf = 0;
+function render() { if (raf) return; raf = requestAnimationFrame(() => { raf = 0; draw(); }); }
+const alabel = t => ({FULL:'Bin full', EMPTIED:'Bin emptied', PICKUP:'Pickup requested', OFFLINE:'Bin offline'}[t] || t);
+const acol = t => ({FULL:C.full, EMPTIED:C.ok, PICKUP:C.med, OFFLINE:C.off}[t] || C.off);
+function draw() {
+  const bins = Object.values(S.bins);
+  $('#bellDot').classList.toggle('on', S.alerts.length > S.seen && S.view !== 'alerts');
+  // sidebar bin list
+  $('#subBins').innerHTML = bins.sort((a, b) => b.fill - a.fill).map(b => { const s = stat(b); return `<button data-open="${esc(b.id)}"><i style="background:${C[s.k]}"></i><span>${esc(short(b.name))}</span><em>${b.online ? Math.round(b.fill) + '%' : '—'}</em></button>`; }).join('') || '<button><span>No bins yet</span></button>';
+  $('#planN').textContent = plans.filter(p => !p.done).length;
+  // bin selects in forms
+  $$('select[name=bin]').forEach(sel => { const cur = sel.value; const opts = bins.map(b => `<option value="${esc(b.id)}">${esc(short(b.name))} · ${Math.round(b.fill)}%</option>`).join('');
+    if (sel.dataset.sig !== bins.map(b => b.id + Math.round(b.fill / 5)).join()) { sel.innerHTML = opts; sel.dataset.sig = bins.map(b => b.id + Math.round(b.fill / 5)).join(); sel.value = cur && S.bins[cur] ? cur : (bins[0] || {}).id || ''; } });
+  $$('input[name=date]').forEach(i => { if (!i.value) { i.value = today(); i.min = today(); } });
+  if (S.view === 'dash') drawDash(bins);
+  if (S.view === 'bins') drawBinsView(bins);
+  if (S.view === 'alerts') drawAlerts();
+  if (S.view === 'collect') drawPlans();
+  if (S.sel) drawDetail();
+  if (typeof mascotWatch === 'function') mascotWatch();
+}
+function drawDash(bins) {
+  drawLine($('#fLine'), lineData(), {anim:S.anim.line, th:true}); S.anim.line = false;
+  $('#lineSub').textContent = S.lineBin === 'avg' ? 'Average fill of all bins, last 24 hours' : `${(S.bins[S.lineBin] || {}).name || ''}, last 24 hours`;
+  drawMap(bins);
+  const wk = S.week.length ? S.week : [];
+  if (cfg.src === 'demo' && wk.length) { const a0 = new Date().setHours(0, 0, 0, 0), td = S.alerts.filter(x => x.t >= a0);
+    wk[6].full = 5 + td.filter(x => x.type === 'FULL').length; wk[6].pick = 4 + td.filter(x => x.type !== 'FULL').length; }
+  drawBars($('#fWeek'), wk.map(d => [d.full, d.pick]), wk.map(d => { const x = new Date(d.t); return W0() < 380 ? DAYS[x.getDay()] : `${DAYS[x.getDay()]} ${x.getDate()}`; }),
+    {anim:S.anim.week, tip:i => `${dstr(wk[i].t)}<br>Full alerts: ${wk[i].full}<br>Pickups: ${wk[i].pick}`}); S.anim.week = false;
+  const sorted = [...bins].sort((a, b) => S.sortBins === 'name' ? a.name.localeCompare(b.name) : S.sortBins === 'id' ? a.id.localeCompare(b.id) : b.fill - a.fill);
+  const avg24 = b => { const h = (S.hist[b.id] || []).filter(p => p.t > Date.now() - 864e5); return h.length ? h.reduce((s, p) => s + p.v, 0) / h.length : b.fill; };
+  $('#fBins').style.minWidth = Math.max(520, sorted.length * 48) + 'px';
+  drawBars($('#fBins'), sorted.map(b => [b.online ? b.fill : 0, avg24(b)]), sorted.map(b => { const w = b.name.split(' ')[0]; return w.length > 8 ? w.slice(0, 7) + '…' : w; }),
+    {max:100, th:true, anim:S.anim.bins, ids:sorted.map(b => b.id), colors:sorted.map(b => { const k = stat(b).k; return k === 'full' ? C.full : k === 'high' ? C.high : null; }),
+     tip:i => { const b = sorted[i]; return `${esc(b.name)}<br>Now: ${b.online ? Math.round(b.fill) + '%' : 'offline'} · 24 h avg: ${Math.round(avg24(b))}%`; }}); S.anim.bins = false;
+}
+const W0 = () => $('#fWeek').clientWidth;
+function drawBinsView(bins) {
+  const q = S.q.trim().toLowerCase();
+  const cmp = {
+    name:    (a, b) => a.name.localeCompare(b.name),
+    zone:    (a, b) => a.zone.localeCompare(b.zone),
+    fill:    (a, b) => b.fill - a.fill,
+    updated: (a, b) => b.updatedAt - a.updatedAt
+  };
+  const list = bins
+    .filter(b => (S.filter === 'all' || stat(b).k === S.filter) && (!q || (b.name + ' ' + b.id + ' ' + b.zone).toLowerCase().includes(q)))
+    .sort((a, b) => S.tblDir * cmp[S.tblSort](a, b));
+  // update header arrows
+  $$('#v-bins thead button[data-col]').forEach(btn => {
+    const act = btn.dataset.col === S.tblSort;
+    btn.classList.toggle('act', act);
+    btn.querySelector('.arr').textContent = act ? (S.tblDir === 1 ? ' ↑' : ' ↓') : '';
+  });
+  const ra = S.rowAnim; S.rowAnim = false;
+  $('#binRows').innerHTML = list.map((b, i) => { const s = stat(b);
+    return `<tr data-open="${esc(b.id)}"${ra ? ` class="rowin" style="--i:${Math.min(i, 12)}"` : ''}><td data-l="Bin" class="nm"><b>${esc(b.name)}</b><small>${esc(b.id)}</small></td><td data-l="Ward">${esc(b.zone)}</td>
+    <td data-l="Fill level"><div class="fb"><div class="trk"><i style="width:${b.fill}%;background:${s.k === 'ok' ? C.g7 : C[s.k]}"></i></div><em>${Math.round(b.fill)}%</em></div></td>
+    <td data-l="Status">${chip(s)}</td><td data-l="Lid">${b.lid === 'OPEN' ? '<b style="color:#3a7ca5">Open</b>' : 'Closed'}</td><td data-l="Updated">${ago(b.updatedAt)}</td>
+    <td data-l="" data-cmdrow><button class="btn sm" data-q="${esc(b.id)}" ${b.online ? '' : 'disabled'}>${b.lid === 'OPEN' ? 'Close lid' : 'Open lid'}</button></td></tr>`; }).join('')
+    || `<tr><td colspan="7" class="empty">${bins.length ? 'No bins match.' : 'No bins yet. Power on a bin or check Settings.'}</td></tr>`;
+}
+$('#binRows').addEventListener('click', e => { const b = e.target.closest('[data-q]'); if (!b) return; e.stopPropagation(); const bin = S.bins[b.dataset.q]; sendCmd(bin.id, bin.lid === 'OPEN' ? 'close' : 'open', b); });
+document.querySelector('#v-bins thead').addEventListener('click', e => { const btn = e.target.closest('button[data-col]'); if (!btn) return; const col = btn.dataset.col; S.tblDir = col === S.tblSort ? -S.tblDir : (col === 'fill' || col === 'updated' ? -1 : 1); S.tblSort = col; S.rowAnim = true; render(); });
+function downloadCSV() {
+  const bins = Object.values(S.bins);
+  const rows = [['Bin ID', 'Name', 'Ward', 'Fill %', 'Status', 'Lid', 'Last updated']];
+  bins.sort((a, b) => (b.online - a.online) || b.fill - a.fill).forEach(b => {
+    const s = stat(b);
+    rows.push([b.id, b.name, b.zone, Math.round(b.fill), s.l, b.lid === 'OPEN' ? 'Open' : 'Closed', b.updatedAt ? new Date(b.updatedAt).toLocaleString() : 'never']);
+  });
+  const csv = rows.map(r => r.map(v => `"${String(v).replace(/"/g, '""')}"`).join(',')).join('\r\n');
+  const a = document.createElement('a'); a.href = 'data:text/csv;charset=utf-8,' + encodeURIComponent(csv);
+  a.download = 'ecobin-bins-' + today() + '.csv'; a.click();
+}
+$('#csvBtn').addEventListener('click', downloadCSV);
+function drawAlerts() {
+  $('#alertRows').innerHTML = S.alerts.slice(0, 150).map(a => `<tr data-open="${esc(a.binId)}"><td data-l="Time">${dstr(a.t)}, ${hhmm(a.t)}</td><td data-l="Type"><span class="chip" style="color:${acol(a.type)};background:${acol(a.type)}17"><i></i>${alabel(a.type)}</span></td>
+    <td data-l="Bin" class="nm"><b>${esc(a.name)}</b><small>${esc(a.binId)}</small></td><td data-l="Ward">${esc(a.zone)}</td><td data-l="Fill" class="r">${a.fill}%</td>
+    <td data-l="Municipal notice">${a.ifttt ? '<span style="color:var(--g7)">Delivered via IFTTT</span>' : '<span style="color:var(--amber)">Not delivered</span>'}</td></tr>`).join('')
+    || `<tr><td colspan="6" class="empty">No alerts yet. When a bin reaches ${cfg.full}% the municipal team is notified and it shows here.</td></tr>`;
+}
+function drawPlans() {
+  $('#planRows').innerHTML = plans.map((p, i) => `<tr style="${p.done ? 'opacity:.5' : ''}"><td data-l="Date">${dstr(new Date(p.date + 'T00:00').getTime())}</td><td data-l="Bin" class="nm"><b>${esc(p.name)}</b><small>${esc(p.zone)}</small></td>
+    <td data-l="Crew">${esc(p.crew)}</td><td data-l="Slot">${esc(p.slot)}</td><td data-l="">${p.done ? 'Done' : `<button class="btn sm" data-done="${i}">Mark done</button>`}</td></tr>`).join('')
+    || '<tr><td colspan="5" class="empty">No pickups scheduled yet.</td></tr>';
+}
+$('#planRows').addEventListener('click', e => { const b = e.target.closest('[data-done]'); if (!b) return; const p = plans[+b.dataset.done]; p.done = true; savePlans();
+  if (cfg.src === 'cloud' && p.key) fetch(fbUrl('/schedule/' + p.key), {method:'PATCH', body:JSON.stringify({done:true})}).catch(() => {});
+  toast('Pickup marked done'); render(); });
+
+/* ================= detail drawer ================= */
+const wpath = (() => { let d = 'M-40 0'; for (let x = -40; x < 220; x += 40) d += ' q10 -5 20 0 t20 0'; return d + ' V200 H-40 Z'; })();
+$('#vW').setAttribute('d', wpath);
+function openBin(id) {
+  if (!S.bins[id]) return;
+  S.sel = id; S.anim.det = true; closeMenu();
+  $('#dw').classList.add('on'); $('#dw').setAttribute('aria-hidden', 'false'); $('#dscrim').classList.add('on');
+  $('#dPct').dataset.v = 0; if (cfg.src === 'cloud') loadFbHistory(id); drawDetail();
+}
+function closeBin() { S.sel = null; $('#dw').classList.remove('on'); $('#dw').setAttribute('aria-hidden', 'true'); $('#dscrim').classList.remove('on'); }
+$('#dClose').onclick = closeBin; $('#dscrim').onclick = closeBin;
+function openReport() {
+  const bins = Object.values(S.bins);
+  const on = bins.filter(b => b.online);
+  const full = bins.filter(b => b.fill >= cfg.full);
+  const avgFill = on.length ? Math.round(on.reduce((s, b) => s + b.fill, 0) / on.length) : 0;
+  const a0 = new Date().setHours(0, 0, 0, 0);
+  const alertsToday = S.alerts.filter(a => a.t >= a0 && a.type === 'FULL').length;
+  const pickupsPending = plans.filter(p => !p.done).length;
+  const now = new Date();
+  $('#rpDate').textContent = `${now.toLocaleDateString(undefined,{weekday:'long',year:'numeric',month:'long',day:'numeric'})} · ${cfg.city}`;
+  $('#rpTitle').textContent = (LANG[cfg.lang] || LANG.en).daily_report;
+  $('#rpGrid').innerHTML = [
+    {label:'Total bins',    val:bins.length,      unit:''},
+    {label:'Bins full',     val:full.length,      unit:'of ' + bins.length, color: full.length ? C.full : ''},
+    {label:'Average fill',  val:avgFill + '%',    unit:'online bins'},
+    {label:'Alerts today',  val:alertsToday,      unit:'full alerts', color: alertsToday ? C.amber : ''},
+    {label:'Pickups scheduled', val:pickupsPending, unit:'pending'}
+  ].map(t => `<div class="rp-tile"><small>${esc(t.label)}</small><b style="${t.color ? 'color:' + t.color : ''}">${esc(String(t.val))}${t.unit ? `<span>${esc(t.unit)}</span>` : ''}</b></div>`).join('');
+  $('#rpCard').classList.add('on'); $('#rpScrim').classList.add('on');
+}
+function closeReport() { $('#rpCard').classList.remove('on'); $('#rpScrim').classList.remove('on'); }
+$('#reportBtn').addEventListener('click', openReport);
+$('#rpClose').addEventListener('click', closeReport);
+$('#rpScrim').addEventListener('click', closeReport);
+$('#rpPrint').addEventListener('click', () => window.print());
+$$('#dw [data-cmd]').forEach(b => b.addEventListener('click', () => sendCmd(S.sel, b.dataset.cmd, b)));
+$('#dNotify').onclick = e => { const b = S.bins[S.sel]; if (b) alertMunicipal(b, e.currentTarget); };
+function countTo(el, v) { const from = +(el.dataset.v || 0); el.dataset.v = v; if (reduce || from === v) { el.textContent = v + '%'; return; }
+  const t0 = performance.now(); cancelAnimationFrame(el._r); const st = t => { const p = Math.min(1, (t - t0) / 800), e = 1 - (1 - p) ** 3; el.textContent = Math.round(from + (v - from) * e) + '%'; if (p < 1) el._r = requestAnimationFrame(st); }; el._r = requestAnimationFrame(st); }
+function drawDetail() {
+  const b = S.bins[S.sel]; if (!b) return; const s = stat(b), c = s.k === 'ok' ? C.g4 : C[s.k];
+  $('#dName').textContent = b.name; $('#dSub').textContent = `${b.id} · ${b.zone}`;
+  countTo($('#dPct'), Math.round(b.fill)); $('#dPct').style.color = s.k === 'ok' ? C.g7 : C[s.k];
+  $('#dChip').innerHTML = chip(s);
+  $('#dLid').textContent = `Lid ${b.lid === 'OPEN' ? 'open' : 'closed'} · ${b.lidMode === 'HOLD' ? 'held open' : b.lidMode === 'REMOTE' ? 'opened remotely' : 'automatic'}`;
+  $('#vBin').classList.toggle('open', b.lid === 'OPEN');
+  $('#vLiq').style.transform = `translateY(${166 - 120 * b.fill / 100}px)`; $('#vW').setAttribute('fill', c); $('#vR').setAttribute('fill', c);
+  ['#e1', '#e2'].forEach(x => $(x).setAttribute('fill', b.lid === 'OPEN' ? '#7cc3e8' : '#a9c99a'));
+  const bars = b.rssi > -55 ? 'Excellent' : b.rssi > -65 ? 'Good' : b.rssi > -75 ? 'Fair' : 'Weak';
+  $('#dKv').innerHTML = [['Connection', b.online ? 'Online · ' + ago(b.updatedAt) : 'Offline · ' + ago(b.updatedAt)], ['Free space', b.levelCm ? b.levelCm.toFixed(1) + ' cm' : '—'], ['Lid opens', b.opens.toLocaleString()], ['Wi-Fi signal', b.rssi ? `${bars} (${b.rssi} dBm)` : '—'],
+    ['IP address', b.ip || '—'], ['Uptime', upt(b.uptime)], ['Firmware', b.fw ? 'v' + b.fw : '—'], ['Device UID', b.uid || '—']].map(([k, v]) => `<div><small>${k}</small><b>${esc(v)}</b></div>`).join('');
+  $('#dMap').href = `https://maps.google.com/?q=${b.lat},${b.lng}`;
+  $$('#dw [data-cmd]').forEach(x => x.disabled = !b.online);
+  const h = (S.hist[b.id] || []).filter(p => p.t > Date.now() - 864e5);
+  drawLine($('#fDet'), h.length > 1 ? h : (S.hist[b.id] || []).slice(-60), {anim:S.anim.det, th:true}); S.anim.det = false;
+}
+
+/* ================= settings ================= */
+function setSeg(src) { $$('#srcSeg button').forEach(b => b.classList.toggle('on', b.dataset.src === src)); $$('[data-g]').forEach(g => g.style.display = g.dataset.g === src ? '' : 'none'); $('#srcSeg').dataset.v = src; }
+function fillSettings() { setSeg(cfg.src); $('#sFb').value = cfg.fb; $('#sSec').value = cfg.secret; $('#sIp').value = cfg.ip; $('#sKey').value = cfg.key; $('#sEvt').value = cfg.event; $('#sCity').value = cfg.city; $('#sTh').value = cfg.full; $('#thV').textContent = cfg.full + '%'; $('#langEn').classList.toggle('on', cfg.lang !== 'hi'); $('#langHi').classList.toggle('on', cfg.lang === 'hi'); }
+$('#srcSeg').addEventListener('click', e => { const b = e.target.closest('button'); if (b) setSeg(b.dataset.src); });
+$('#saveSrc').onclick = () => {
+  cfg.src = $('#srcSeg').dataset.v || 'demo'; cfg.fb = $('#sFb').value.trim(); cfg.secret = $('#sSec').value.trim(); cfg.ip = $('#sIp').value.trim();
+  if (cfg.src === 'cloud' && !cfg.fb) { toast('Enter your Firebase database URL', 'med'); return; }
+  if (cfg.src === 'local' && !cfg.ip) { toast('Enter the ESP32 IP address', 'med'); return; }
+  saveCfg(); startSrc(); toast('Connected to ' + SRC[cfg.src]); setTimeout(() => go('dash'), 400);
+};
+$('#saveKey').onclick = () => { cfg.key = $('#sKey').value.trim(); cfg.event = $('#sEvt').value.trim() || 'ecobin_pickup'; saveCfg(); toast('IFTTT settings saved'); };
+$('#testKey').onclick = async e => { cfg.key = $('#sKey').value.trim(); cfg.event = $('#sEvt').value.trim() || 'ecobin_pickup'; saveCfg();
+  if (!cfg.key) { toast('Enter your IFTTT key first', 'med'); return; }
+  const b = e.currentTarget; b.classList.add('busy'); const ok = await ifttt('ECB-TEST-0000 | Test from EcoBin dashboard | Test', '100%', 'https://maps.google.com'); b.classList.remove('busy');
+  toast(ok ? 'Test alert sent. Check the municipal inbox.' : 'Could not reach IFTTT', ok ? 'ok' : 'full'); };
+$('#sCity').oninput = e => { cfg.city = e.target.value; saveCfg(); };
+$('#sTh').oninput = e => { cfg.full = +e.target.value; $('#thV').textContent = cfg.full + '%'; saveCfg(); render(); };
+$('#langEn').addEventListener('click', () => { cfg.lang = 'en'; saveCfg(); applyLang(); });
+$('#langHi').addEventListener('click', () => { cfg.lang = 'hi'; saveCfg(); applyLang(); });
+
+/* ================= mascot: Binny ================= */
+const MT = {
+  en:{hi:"Hi! I'm <b>Binny</b>, the EcoBin helper. Tap me any time for quick actions.", full:n => `<b>${n} ${n > 1 ? 'bins are' : 'bin is'} full</b> right now. Shall we book a pickup?`, ok:'Every bin is under control. The city looks clean today!', booked:'<b>Pickup booked!</b> The crew is on the way.',
+    tips:['Tip: tap any map pin to open that bin and control its lid.', 'Tip: <b>Daily report</b> gives a printable summary for the municipal office.', 'Tip: switch to <b>Cloud</b> in Settings to see your real ESP32 bins.', 'Tip: bins turn orange at 70% and red at the alert level.'],
+    a_full:'Show full bins', a_pick:'Book a pickup', a_rep:'Daily report', a_how:'How EcoBin works'},
+  hi:{hi:'नमस्ते! मैं <b>बिन्नी</b> हूँ, EcoBin सहायक। जल्दी काम के लिए मुझे टैप करें।', full:n => `अभी <b>${n} डिब्बे भरे</b> हैं। क्या पिकअप बुक करें?`, ok:'सभी डिब्बे नियंत्रण में हैं। आज शहर साफ दिख रहा है!', booked:'<b>पिकअप बुक हो गया!</b> टीम रास्ते में है।',
+    tips:['सुझाव: किसी पिन पर टैप करके उस डिब्बे का ढक्कन नियंत्रित करें।', 'सुझाव: <b>दैनिक रिपोर्ट</b> से प्रिंट करने योग्य सारांश मिलता है।', 'सुझाव: असली ESP32 डिब्बे देखने के लिए सेटिंग्स में <b>क्लाउड</b> चुनें।', 'सुझाव: डिब्बे 70% पर नारंगी और अलर्ट स्तर पर लाल हो जाते हैं।'],
+    a_full:'भरे डिब्बे दिखाएँ', a_pick:'पिकअप बुक करें', a_rep:'दैनिक रिपोर्ट', a_how:'EcoBin कैसे काम करता है'}
+};
+const M = {full:null, alerts:null, lastSay:0, hideT:0, typeT:0, tip:0, excited:0};
+const mt = () => MT[cfg.lang] || MT.en;
+const MOUTH = {happy:'M52 84Q60 92 68 84', worried:'M52 88Q60 81 68 88', excited:'M51 82Q60 96 69 82Z'};
+function mood(kind) { const m = $('#mMouth'); m.setAttribute('d', MOUTH[kind]); m.setAttribute('fill', kind === 'excited' ? '#1e2a22' : 'none'); $('#mascot').classList.toggle('worried', kind === 'worried'); }
+function anim(cls, ms) { const b = $('#mBot'); b.classList.remove(cls); void b.offsetWidth; b.classList.add(cls); setTimeout(() => b.classList.remove(cls), ms); }
+function say(html, chips, autoHide) {
+  const bub = $('#mBub'); clearTimeout(M.hideT); clearTimeout(M.typeT);
+  bub.classList.remove('hide'); M.lastSay = Date.now();
+  $('#mMsg').innerHTML = '<span class="dots"><i></i><i></i><i></i></span>'; $('#mChips').innerHTML = '';
+  M.typeT = setTimeout(() => {
+    $('#mMsg').innerHTML = html;
+    const t = mt();
+    $('#mChips').innerHTML = chips ? [['full', t.a_full], ['pick', t.a_pick], ['rep', t.a_rep], ['how', t.a_how]].map(([k, l]) => `<button data-mact="${k}">${l}</button>`).join('') : '';
+  }, reduce ? 0 : 700);
+  if (autoHide) M.hideT = setTimeout(hideBub, autoHide);
+}
+function hideBub() { $('#mBub').classList.add('hide'); }
+function fullCount() { return Object.values(S.bins).filter(b => b.online && b.fill >= cfg.full).length; }
+function mascotWatch() {
+  const n = fullCount(), a = S.alerts.length;
+  if (M.alerts !== null && a > M.alerts && S.view !== 'alerts') anim2bell();
+  M.alerts = a;
+  if (Date.now() > M.excited) mood(n ? 'worried' : 'happy');
+  if (M.full !== null && n > M.full && Date.now() - M.lastSay > 15000) { anim('jump', 750); say(mt().full(n), true, 9000); }
+  M.full = n;
+}
+function anim2bell() { const b = $('#bell'); b.classList.remove('ring'); void b.offsetWidth; b.classList.add('ring'); setTimeout(() => b.classList.remove('ring'), 950); }
+function leafBurst(x, y) {
+  if (reduce) return;
+  for (let i = 0; i < 22; i++) {
+    const l = document.createElement('i'); l.className = 'leafc'; l.style.left = x + 'px'; l.style.top = y + 'px';
+    l.style.background = ['#5f8a55', '#86a878', '#a9c99a', '#c9952b'][i % 4]; document.body.appendChild(l);
+    const ang = -Math.PI / 2 + (Math.random() - .5) * 2.4, v = 70 + Math.random() * 110, rot = Math.random() * 720 - 360;
+    l.animate([{transform:'translate(0,0) rotate(0deg)', opacity:1},
+      {transform:`translate(${Math.cos(ang) * v}px,${Math.sin(ang) * v}px) rotate(${rot / 2}deg)`, opacity:1, offset:.45},
+      {transform:`translate(${Math.cos(ang) * v * 1.4}px,${Math.sin(ang) * v + 190}px) rotate(${rot}deg)`, opacity:0}],
+      {duration:1400 + Math.random() * 700, easing:'cubic-bezier(.2,.7,.4,1)'}).onfinish = () => l.remove();
+  }
+}
+function mascotCelebrate(fromEl) {
+  M.excited = Date.now() + 3000; mood('excited'); anim('jump', 750); anim('wave', 1900);
+  const r = (fromEl || $('#mBot')).getBoundingClientRect(); leafBurst(r.left + r.width / 2, r.top + r.height / 2);
+  say(mt().booked, false, 5000); setTimeout(() => mood(fullCount() ? 'worried' : 'happy'), 3000);
+}
+$('#mBot').addEventListener('click', () => {
+  anim('pop', 850);
+  if (!$('#mBub').classList.contains('hide')) { hideBub(); return; }
+  const n = fullCount(); say(n ? mt().full(n) : mt().ok, true, 0);
+});
+$('#mClose').addEventListener('click', hideBub);
+$('#mChips').addEventListener('click', e => {
+  const b = e.target.closest('[data-mact]'); if (!b) return; const k = b.dataset.mact; hideBub();
+  if (k === 'full') { go('bins'); S.filter = 'full'; $$('#fseg button').forEach(x => x.classList.toggle('on', x.dataset.f === 'full')); render(); }
+  if (k === 'pick') { go('collect'); setTimeout(() => { const f = Object.values(S.bins).sort((a, c) => c.fill - a.fill)[0], sel = $('#v-collect select[name=bin]'); if (f && sel) sel.value = f.id; }, 80); }
+  if (k === 'rep') openReport();
+  if (k === 'how') go('about');
+});
+document.addEventListener('pointermove', e => {
+  if (reduce) return; const r = $('#mBot').getBoundingClientRect(), k = r.width / 120;
+  [['#mpL', 46, 69], ['#mpR', 74, 69]].forEach(([id, cx, cy]) => {
+    const dx = e.clientX - (r.left + cx * k), dy = e.clientY - (r.top + cy * k), d = Math.hypot(dx, dy) || 1, m = Math.min(4.2, d / 40);
+    $(id).setAttribute('transform', `translate(${(cx + dx / d * m).toFixed(2)} ${(cy + dy / d * m).toFixed(2)})`);
+  });
+}, {passive:true});
+setTimeout(() => { anim('wave', 1900); say(mt().hi, true, 9000); }, 1700);
+setInterval(() => { if (document.hidden || S.view !== 'dash' || !$('#mBub').classList.contains('hide') || Date.now() - M.lastSay < 40000) return;
+  const tips = mt().tips; say(tips[M.tip++ % tips.length], false, 6500); anim('pop', 850); }, 15000);
+
+/* ================= resize + boot ================= */
+const ro = new ResizeObserver(() => render()); ['#fLine', '#fWeek', '#fBins', '#fDet'].forEach(s => ro.observe($(s)));
+applyLang();
+startSrc();
+}
+</script>
+</body>
+</html>
